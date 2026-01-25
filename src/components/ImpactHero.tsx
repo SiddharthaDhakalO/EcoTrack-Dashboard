@@ -1,25 +1,39 @@
-interface ImpactHeroProps{
-    total: number;
-    period: string;
+import './ImpactHero.css';
+
+interface ImpactHeroProps {
+  total: number;
+  period: string;
 }
 
-const ImpactHero =({ total, period}: ImpactHeroProps) => {
-    return(
-<div className="hero-container" style={{ textAlign: 'center', padding: '40px 0' }}>
-      <p style={{ textTransform: 'uppercase', fontSize: '0.8rem', color: '#888' }}>
+const ImpactHero = ({ total, period }: ImpactHeroProps) => {
+  // 1 kg CO2 approx equivalent to 5km driving (average car)
+  const drivingKm = (total * 5).toFixed(1);
+
+  // 1 kg CO2 approx equivalent to charging ~120 smartphones
+  const smartphones = Math.round(total * 120);
+
+  return (
+    <div className="hero-container">
+      <p className="hero-supertext">
         Your Carbon Footprint
       </p>
-      <h1 style={{ fontSize: '4rem', color: '#00d1b2', margin: '10px 0' }}>
-        {total.toFixed(2)} kg CO₂
+      <h1 className="hero-title">
+        {total.toFixed(2)} <span style={{ fontSize: '0.5em', textTransform: 'none' }}>kg CO₂</span>
       </h1>
-      <p style={{ color: '#555' }}>{period}</p>
+      <p className="hero-subtitle">{period}</p>
 
-    <div style={{ display: 'flex', justifyContent: 'center', gap: '20px', marginTop: '20px' }}>
-        <span>🚗 Driving <strong>12.3 km</strong></span>
-        <span>📱 Charging <strong>300 smartphones</strong></span>
+      <div className="impact-equivalents">
+        <div className="equivalent-chip">
+          <span>🚗</span>
+          <span>Driving <strong>{drivingKm} km</strong></span>
+        </div>
+        <div className="equivalent-chip">
+          <span>📱</span>
+          <span>Charging <strong>{smartphones} phones</strong></span>
+        </div>
       </div>
-</div>
-    );
+    </div>
+  );
 };
 
 export default ImpactHero;
