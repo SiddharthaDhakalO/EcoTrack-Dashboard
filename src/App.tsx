@@ -1,33 +1,86 @@
-
-import Header from './components/Header'
-import StateCard from './components/StateCard'
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import Header from './components/Header';
+import StateCard from './components/StateCard';
 import ImpactHero from './components/ImpactHero';
 import './App.css';
 import LogActivityForm from './components/LogActivityForm';
-
-// const ECO_STATE =[
-//   {id:1, label:"Trees Planted", value:1000, unit:"trees"},
-//   {id:2, label:"Carbon Saved", value:500, unit:"kg"},
-//   {id:3, label:"Water Conserved", value:2000, unit:"L"},
-//   {id:4, label:"Stream Time", value:1500, unit:"mins"},
-// ];
+import EmissionsChart from './components/EmissionsCharts';
+import ActivityTable from './components/ActivityTable';
+import HistoryPage from './components/HistoryPage';
+import { useEco } from './context/EcoContext';
 
 function App() {
+  const [currentView, setCurrentView] = useState('dashboard');
   const [timeRange, setTimeRange] = useState('Last 30 days');
 
-  return (
-    <div>
-      <div className='app-container'>
-        <Header />
-        <main style={{ maxWidth: '1000px', margin: '0 auto' }}>
-          <ImpactHero total={0.00} period="This Month" />
+  // Use Context for state management
+  const { activities, addActivity, clearActivities, totalCarbon } = useEco();
 
-          <div style={{ marginBottom: '20px', textAlign: 'center' }}>
+  // Theme State
+  const [theme, setTheme] = useState(() => {
+    return localStorage.getItem('theme') || 'light';
+  });
+
+  // Persist Theme
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme(prev => prev === 'light' ? 'dark' : 'light');
+  };
+
+  const handleClearHistory = () => {
+    if (window.confirm('Are you sure you want to clear your entire history?')) {
+      clearActivities();
+    }
+  };
+
+  // Derived Statistics
+  const getStats = () => {
+    if (activities.length === 0) return {
+      dailyAvg: 0,
+      mostFrequent: 'None',
+      topImpact: 'None'
+    };
+
+    const dailyAvg = totalCarbon / 30; // Simplified logic for demo
+    const typeCounts: Record<string, number> = {};
+    const typeImpact: Record<string, number> = {};
+
+    activities.forEach(act => {
+      typeCounts[act.type] = (typeCounts[act.type] || 0) + 1;
+      typeImpact[act.type] = (typeImpact[act.type] || 0) + act.carbonProduced;
+    });
+
+    const mostFrequent = Object.entries(typeCounts).reduce((a, b) => a[1] > b[1] ? a : b)[0];
+    const topImpact = Object.entries(typeImpact).reduce((a, b) => a[1] > b[1] ? a : b)[0];
+
+    return { dailyAvg, mostFrequent, topImpact };
+  };
+
+  const stats = getStats();
+
+  return (
+    <div className='app-container'>
+      <Header
+        currentView={currentView}
+        onNavigate={setCurrentView}
+        theme={theme}
+        toggleTheme={toggleTheme}
+      />
+
+      {currentView === 'dashboard' ? (
+        <main className="main-content">
+          <ImpactHero total={totalCarbon} period="This Month" />
+
+          <div className="controls-bar">
+            {/* Dashboard-specific controls */}
             <select
               value={timeRange}
               onChange={(e) => setTimeRange(e.target.value)}
-              style={{ padding: '8px', borderRadius: '5px', border: '1px solid #ddd' }}
+              className="time-select"
             >
               <option value="Last 7 days">Last 7 days</option>
               <option value="Last 30 days">Last 30 days</option>
@@ -37,20 +90,63 @@ function App() {
           </div>
 
           <div className='stats-grid'>
-            <StateCard icon="📈" value="0" label="Activities Logged" subtext="+12 this week" trend="↗ 12 this week" />
-            <StateCard icon="📊" value="Streaming" label="Highest Impact" subtext="0% of total" trend="↘ 0% of total" />
-            <StateCard icon="📉" value="0.00 kg" label="Daily Average" subtext="15% vs last month" trend="↘ 15% vs last month" />
-            <StateCard icon="✨" value="1.2 kg" label="Saved This Month" subtext="Great job!" trend="Great job!" />
-
+            <StateCard
+              icon="📝"
+              value={activities.length}
+              label="Activities Logged"
+              subtext="Total entries"
+              trend="↗ Increasing"
+            />
+            <StateCard
+              icon="⚡"
+              value={stats.topImpact}
+              label="Highest Impact"
+              subtext="Major contributor"
+              trend="⚠️ High"
+            />
+            <StateCard
+              icon="📉"
+              value={`${stats.dailyAvg.toFixed(2)} kg`}
+              label="Daily Average"
+              subtext="Est. based on 30d"
+              trend="↘ Stable"
+            />
+            <StateCard
+              icon="🔁"
+              value={stats.mostFrequent}
+              label="Most Frequent"
+              subtext="Routine activity"
+              trend="info"
+            />
           </div>
 
-          <div className='insert-activity'>
-            <LogActivityForm />
+          <div className="section-header">
+            <h2 className="section-title">Analytics & Logging</h2>
+          </div>
+
+          <div className="dashboard-grid">
+            <LogActivityForm onAddActivity={addActivity} />
+            <EmissionsChart data={activities} />
+          </div>
+
+          <div className="section-header">
+            <h2 className="section-title">Recent Activity (Last 5)</h2>
+          </div>
+          <div className="card" style={{ overflow: 'hidden' }}>
+            <ActivityTable activities={activities.slice(-5)} />
           </div>
         </main>
-      </div>
+      ) : currentView === 'history' ? (
+        <HistoryPage activities={activities} onClearHistory={handleClearHistory} />
+      ) : (
+        <div className="main-content" style={{ padding: '4rem', textAlign: 'center' }}>
+          <h2>Community Feature Coming Soon! 🌱</h2>
+          <p>Join millions of others in tracking their carbon footprint.</p>
+          <button className="btn btn-primary" onClick={() => setCurrentView('dashboard')} style={{ marginTop: '1rem' }}>Back to Dashboard</button>
+        </div>
+      )}
     </div>
   );
 }
 
-export default App
+export default App;
