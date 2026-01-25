@@ -1,12 +1,13 @@
 
 import Header from './components/Header'
 import StateCard from './components/StateCard'
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import ImpactHero from './components/ImpactHero';
 import './App.css';
 import LogActivityForm from './components/LogActivityForm';
-import {calculateCarbon} from './assets/Utility/carbonFngine';
-
+import { calculateCarbon } from './assets/Utility/carbonFngine';
+import EmissionsChart from './components/EmissionsCharts';
+import ActivityTable from './components/ActivityTable';
 interface Activity {
   id: number;
   type: string;
@@ -22,15 +23,20 @@ interface Activity {
 
 function App() {
   const [timeRange, setTimeRange] = useState('Last 30 days');
-  const [activities, setActivities] = useState<Activity[]>([]);
+  const [activities, setActivities] = useState<Activity[]>(() => {
+    const saved = localStorage.getItem('eco-activities');
+    return saved ? JSON.parse(saved) : [];
+  });
 
-
+  // Save activities to localStorage whenever they change
+  useEffect(() => {
+    localStorage.setItem('eco-activities', JSON.stringify(activities));
+  }, [activities]);
 
   const addActivity = (type: string, duration: number) => {
     const carbonProduced = calculateCarbon(type, duration);
-
     const newActivity: Activity = {
-      id: Date.now(), // Temporary ID
+      id: Date.now(),
       type,
       duration,
       carbonProduced
@@ -46,7 +52,7 @@ function App() {
         <Header />
         <main style={{ maxWidth: '1000px', margin: '0 auto' }}>
           <ImpactHero total={totalCarbon} period="This Month" />
-
+          ``
           <div style={{ marginBottom: '20px', textAlign: 'center' }}>
             <select
               value={timeRange}
@@ -70,6 +76,21 @@ function App() {
           <div className='insert-activity'>
             <LogActivityForm onAddActivity={addActivity} />
           </div>
+
+          <button
+            onClick={() => setActivities([])}
+            style={{ marginTop: '20px', color: 'red', border: 'none', background: 'none', cursor: 'pointer' }}
+          >
+            Clear All Data
+          </button>
+
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginTop: '30px' }}>
+            <LogActivityForm onAddActivity={addActivity} />
+            <EmissionsChart data={activities} />
+          </div>
+
+          <ActivityTable activities={activities} />
         </main>
       </div>
     </div>
