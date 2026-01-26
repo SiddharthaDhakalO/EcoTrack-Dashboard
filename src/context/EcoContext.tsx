@@ -3,12 +3,15 @@ import type { Activity } from '../types';
 import { activityService } from '../services/activityServices';
 import { calculateCarbon } from '../assets/Utility/carbonFngine';
 
+declare const chrome: any;
+
 interface EcoContextType {
     activities: Activity[];
     addActivity: (type: string, duration: number) => void;
     clearActivities: () => void;
     totalCarbon: number;
 }
+
 
 const EcoContext = createContext<EcoContextType | undefined>(undefined);
 
@@ -19,13 +22,73 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         activityService.saveAll(activities);
     }, [activities]);
 
+    // Load extension data on mount
+    useEffect(() => {
+        if (typeof chrome !== 'undefined' && chrome.storage) {
+            chrome.storage.local.get(['ext-activities'], (result: any) => {
+                const extData = result['ext-activities'] || [];
+
+                if (extData.length > 0) {
+                    // Map extension raw data to our Activity Type
+                    const convertedData: Activity[] = extData.map((ex: any) => ({
+                        id: ex.id || Date.now() + Math.random(),
+                        type: ex.type,
+                        duration: 1, // Assume 1 min per visit
+                        carbonProduced: calculateCarbon(ex.type, 1),
+                        timestamp: ex.timestamp,
+                        source: 'extension' as const,
+                        serviceName: ex.serviceName
+                    }));
+
+                    // Merge and save
+                    setActivities(prev => {
+                        const combined = [...prev, ...convertedData];
+                        // Clear extension storage after grabbing to avoid duplicates
+                        chrome.storage.local.set({ 'ext-activities': [] });
+                        return combined;
+                    });
+                }
+            });
+        }
+    }, []);
+
+    // Listen for real-time updates from extension
+    useEffect(() => {
+        if (typeof chrome !== 'undefined' && chrome.runtime) {
+            const messageListener = (message: any) => {
+                if (message.type === 'NEW_ACTIVITY') {
+                    const extActivity = message.data;
+                    const newActivity: Activity = {
+                        id: extActivity.id || Date.now(),
+                        type: extActivity.type,
+                        duration: 1, // Assume 1 min per visit
+                        carbonProduced: calculateCarbon(extActivity.type, 1),
+                        timestamp: extActivity.timestamp,
+                        source: 'extension' as const,
+                        serviceName: extActivity.serviceName
+                    };
+                    setActivities(prev => [...prev, newActivity]);
+                }
+            };
+
+            chrome.runtime.onMessage.addListener(messageListener);
+
+            // Cleanup listener on unmount
+            return () => {
+                chrome.runtime.onMessage.removeListener(messageListener);
+            };
+        }
+    }, []);
+
     const addActivity = (type: string, duration: number) => {
         const carbonProduced = calculateCarbon(type, duration);
         const newActivity: Activity = {
             id: Date.now(),
             type,
             duration,
-            carbonProduced
+            carbonProduced,
+            timestamp: new Date().toISOString(),
+            source: 'manual'
         };
         setActivities((prev) => [...prev, newActivity]);
     };
@@ -42,6 +105,8 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         </EcoContext.Provider>
     );
 };
+
+
 
 // Custom hook for easy access
 export const useEco = () => {

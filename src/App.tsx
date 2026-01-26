@@ -7,6 +7,7 @@ import LogActivityForm from './components/LogActivityForm';
 import EmissionsChart from './components/EmissionsCharts';
 import ActivityTable from './components/ActivityTable';
 import HistoryPage from './components/HistoryPage';
+import ExtensionHistory from './components/ExtensionHistory';
 import { useEco } from './context/EcoContext';
 
 function App() {
@@ -42,12 +43,17 @@ function App() {
     if (activities.length === 0) return {
       dailyAvg: 0,
       mostFrequent: 'None',
-      topImpact: 'None'
+      topImpact: 'None',
+      autoTracked: 0,
+      manualLogged: 0
     };
 
     const dailyAvg = totalCarbon / 30; // Simplified logic for demo
     const typeCounts: Record<string, number> = {};
     const typeImpact: Record<string, number> = {};
+
+    const autoTracked = activities.filter(a => a.source === 'extension').length;
+    const manualLogged = activities.filter(a => a.source === 'manual').length;
 
     activities.forEach(act => {
       typeCounts[act.type] = (typeCounts[act.type] || 0) + 1;
@@ -57,7 +63,7 @@ function App() {
     const mostFrequent = Object.entries(typeCounts).reduce((a, b) => a[1] > b[1] ? a : b)[0];
     const topImpact = Object.entries(typeImpact).reduce((a, b) => a[1] > b[1] ? a : b)[0];
 
-    return { dailyAvg, mostFrequent, topImpact };
+    return { dailyAvg, mostFrequent, topImpact, autoTracked, manualLogged };
   };
 
   const stats = getStats();
@@ -98,6 +104,13 @@ function App() {
               trend="↗ Increasing"
             />
             <StateCard
+              icon="🔌"
+              value={stats.autoTracked}
+              label="Auto-Tracked"
+              subtext="From extension"
+              trend="✓ Active"
+            />
+            <StateCard
               icon="⚡"
               value={stats.topImpact}
               label="Highest Impact"
@@ -110,13 +123,6 @@ function App() {
               label="Daily Average"
               subtext="Est. based on 30d"
               trend="↘ Stable"
-            />
-            <StateCard
-              icon="🔁"
-              value={stats.mostFrequent}
-              label="Most Frequent"
-              subtext="Routine activity"
-              trend="info"
             />
           </div>
 
@@ -138,6 +144,8 @@ function App() {
         </main>
       ) : currentView === 'history' ? (
         <HistoryPage activities={activities} onClearHistory={handleClearHistory} />
+      ) : currentView === 'extension' ? (
+        <ExtensionHistory />
       ) : (
         <div className="main-content" style={{ padding: '4rem', textAlign: 'center' }}>
           <h2>Community Feature Coming Soon! 🌱</h2>

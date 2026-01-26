@@ -1,11 +1,5 @@
+import type { Activity } from '../types';
 import './ActivityTable.css';
-
-interface Activity {
-  id: number;
-  type: string;
-  duration: number;
-  carbonProduced: number;
-}
 
 interface Props {
   activities: Activity[];
@@ -23,6 +17,7 @@ const ActivityTable = ({ activities }: Props) => {
           <th>Type</th>
           <th>Duration</th>
           <th>Emissions (kg CO₂)</th>
+          <th>Source</th>
         </tr>
       </thead>
       <tbody>
@@ -31,8 +26,10 @@ const ActivityTable = ({ activities }: Props) => {
             <td>
               <span style={{ marginRight: '10px', fontSize: '1.2em' }}>
                 {activity.type === 'Streaming' ? '📺' :
-                  activity.type === 'Video Call' ? '📞' :
-                    activity.type === 'Email' ? '📧' : '🌐'}
+                  activity.type === 'Music' ? '🎵' :
+                  activity.type === 'Email' ? '📧' :
+                  activity.type === 'Communication' ? '💬' :
+                  activity.type === 'Browsing' ? '🌐' : '📱'}
               </span>
               {activity.type}
             </td>
@@ -40,6 +37,17 @@ const ActivityTable = ({ activities }: Props) => {
             <td>
               <span className="emission-value">
                 {activity.carbonProduced.toFixed(3)}
+              </span>
+            </td>
+            <td>
+              <span style={{
+                padding: '4px 8px',
+                borderRadius: '4px',
+                fontSize: '0.85em',
+                backgroundColor: activity.source === 'extension' ? '#e3f2fd' : '#f5f5f5',
+                color: activity.source === 'extension' ? '#1976d2' : '#666'
+              }}>
+                {activity.source === 'extension' ? '🔌 Auto' : '✏️ Manual'}
               </span>
             </td>
           </tr>
