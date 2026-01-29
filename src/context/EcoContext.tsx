@@ -52,32 +52,43 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
     }, []);
 
-    // Listen for real-time updates from extension
+    // Listen for real-time updates from extension via content script
     useEffect(() => {
-        if (typeof chrome !== 'undefined' && chrome.runtime) {
-            const messageListener = (message: any) => {
-                if (message.type === 'NEW_ACTIVITY') {
-                    const extActivity = message.data;
-                    const newActivity: Activity = {
-                        id: extActivity.id || Date.now(),
-                        type: extActivity.type,
-                        duration: 1, // Assume 1 min per visit
-                        carbonProduced: calculateCarbon(extActivity.type, 1),
-                        timestamp: extActivity.timestamp,
-                        source: 'extension' as const,
-                        serviceName: extActivity.serviceName
-                    };
-                    setActivities(prev => [...prev, newActivity]);
-                }
-            };
+        const messageListener = (event: MessageEvent) => {
+            // Only accept messages from the extension content script
+            if (event.data.source === 'ecotrack-extension' && event.data.type === 'NEW_ACTIVITY') {
+                console.log('📨 Dashboard received activity from extension:', event.data);
 
-            chrome.runtime.onMessage.addListener(messageListener);
+                const extActivity = event.data.data;
+                const newActivity: Activity = {
+                    id: extActivity.id || Date.now(),
+                    type: extActivity.type,
+                    duration: 1, // Assume 1 min per visit
+                    carbonProduced: calculateCarbon(extActivity.type, 1),
+                    timestamp: extActivity.timestamp,
+                    source: 'extension' as const,
+                    serviceName: extActivity.serviceName
+                };
 
-            // Cleanup listener on unmount
-            return () => {
-                chrome.runtime.onMessage.removeListener(messageListener);
-            };
-        }
+                setActivities(prev => {
+                    // Prevent duplicates
+                    const exists = prev.some(a => a.id === newActivity.id);
+                    if (exists) {
+                        console.log('⚠️ Duplicate activity ignored:', newActivity.id);
+                        return prev;
+                    }
+                    console.log('✅ New activity added to dashboard:', newActivity);
+                    return [...prev, newActivity];
+                });
+            }
+        };
+
+        window.addEventListener('message', messageListener);
+
+        // Cleanup listener on unmount
+        return () => {
+            window.removeEventListener('message', messageListener);
+        };
     }, []);
 
     const addActivity = (type: string, duration: number) => {
