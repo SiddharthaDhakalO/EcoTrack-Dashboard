@@ -1,23 +1,19 @@
-// Scientifically grounded constants (Global Averages)
-const CO2_PER_GB = 0.06; // kg CO2
-const CO2_PER_HOUR_VIDEO_CALL = 0.15; // kg CO2 (Average for 1080p)
+const EMISSION_FACTORS = {
+  'Streaming': 0.077, // High: Video data
+  'Music': 0.02,     // Medium: Audio data
+  'Email': 0.004,    // Low: Text/Metadata
+  'Communication': 0.01, // Low: Text/Images
+  'Browsing': 0.02,   // Standard
+};
 
 export const calculateCarbon = (type: string, durationMinutes: number): number => {
-  const hours = durationMinutes / 60;
+  const factor = EMISSION_FACTORS[type as keyof typeof EMISSION_FACTORS] || 0.02;
+  return (durationMinutes / 60) * factor;
 
-  switch (type) {
-    case 'Streaming':
-      // Assuming average HD streaming uses 3GB/hour
-      return hours * 3 * CO2_PER_GB;
-    case 'Video Call':
-      return hours * CO2_PER_HOUR_VIDEO_CALL;
-    case 'Email':
-      // A standard email is roughly 0.004kg CO2
-      return (durationMinutes / 2) * 0.004; 
-    case 'Browsing':
-      // Assuming 0.5GB per hour of active browsing
-      return hours * 0.5 * CO2_PER_GB;
-    default:
-      return 0;
-  }
+  // switch (type) {
+  //   case 'Streaming': return hours * FACTORS.STREAMING_HD;
+  //   case 'Video Call': return hours * FACTORS.VIDEO_CALL;
+  //   case 'Browsing': return hours * FACTORS.BROWSING_LIGHT;
+  //   default: return hours * 0.01;
+  // }
 };

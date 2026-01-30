@@ -1,0 +1,26 @@
+{
+    "manifest_version": 3,
+    "name": "EcoTrack Tracker",
+    "version": "1.0",
+    "description": "Automatically tracks digital carbon footprint for EcoTrack.",
+    "permissions": [
+        "webNavigation",
+        "storage",
+        "tabs"
+    ],
+    "background": {
+        "service_worker": "background.js"
+    },
+    "action": {
+        "default_popup": "index.html",
+        "default_width": 400,
+        "default_height": 600
+    },
+    "content_scripts": [
+        {
+            "matches": ["http://localhost:*/*", "https://localhost:*/*", "http://127.0.0.1:*/*"],
+            "js": ["content.js"],
+            "run_at": "document_start"
+        }
+    ]
+}

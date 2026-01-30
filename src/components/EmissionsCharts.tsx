@@ -1,9 +1,5 @@
+import type { Activity } from '../types';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, Legend } from 'recharts';
-
-interface Activity {
-  type: string;
-  carbonProduced: number;
-}
 
 interface Props {
   data: Activity[];

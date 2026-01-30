@@ -1,11 +1,5 @@
+import type { Activity } from '../types';
 import ActivityTable from './ActivityTable';
-
-interface Activity {
-    id: number;
-    type: string;
-    duration: number;
-    carbonProduced: number;
-}
 
 interface HistoryPageProps {
     activities: Activity[];
@@ -14,6 +8,8 @@ interface HistoryPageProps {
 
 const HistoryPage = ({ activities, onClearHistory }: HistoryPageProps) => {
     const totalEmissions = activities.reduce((acc, curr) => acc + curr.carbonProduced, 0);
+    const autoTracked = activities.filter(a => a.source === 'extension').length;
+    const manualLogged = activities.filter(a => a.source === 'manual').length;
 
     return (
         <div className="main-content">
@@ -43,6 +39,20 @@ const HistoryPage = ({ activities, onClearHistory }: HistoryPageProps) => {
                     <div>
                         <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Total Emissions</p>
                         <h2 style={{ margin: 0, fontSize: '1.5rem', color: 'var(--text-main)' }}>{totalEmissions.toFixed(2)} kg</h2>
+                    </div>
+                </div>
+                <div className="card" style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                    <div style={{ fontSize: '2rem' }}>🔌</div>
+                    <div>
+                        <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Auto-Tracked</p>
+                        <h2 style={{ margin: 0, fontSize: '1.5rem', color: 'var(--text-main)' }}>{autoTracked}</h2>
+                    </div>
+                </div>
+                <div className="card" style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                    <div style={{ fontSize: '2rem' }}>✏️</div>
+                    <div>
+                        <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Manual Logged</p>
+                        <h2 style={{ margin: 0, fontSize: '1.5rem', color: 'var(--text-main)' }}>{manualLogged}</h2>
                     </div>
                 </div>
             </div>

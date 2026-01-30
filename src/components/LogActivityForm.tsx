@@ -29,10 +29,11 @@ const LogActivityForm = ({ onAddActivity }: LogFormProps) => {
           value={type}
           onChange={(e) => setType(e.target.value)}
         >
-          <option value="Streaming">Streaming</option>
-          <option value="Video Call">Video Call</option>
-          <option value="Browsing">General Browsing</option>
-          <option value="Email">Email Communication</option>
+          <option value="Streaming">Streaming (Video)</option>
+          <option value="Music">Music Streaming</option>
+          <option value="Email">Email</option>
+          <option value="Communication">Communication</option>
+          <option value="Browsing">Browsing</option>
         </select>
       </div>
 

@@ -31,6 +31,12 @@ const Header = ({ currentView, onNavigate, theme, toggleTheme }: HeaderProps) =>
           History
         </button>
         <button
+          className={`nav-btn ${currentView === 'extension' ? 'active' : ''}`}
+          onClick={() => onNavigate('extension')}
+        >
+          🔌 Extension
+        </button>
+        <button
           className={`nav-btn ${currentView === 'community' ? 'active' : ''}`}
           onClick={() => onNavigate('community')}
         >
