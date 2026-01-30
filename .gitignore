@@ -22,3 +22,20 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+
+
+# Build results
+[Dd]ebug/
+[Rr]elease/
+bin/
+obj/
+
+# Node modules (for React)
+node_modules/
+.env
+
+# Visual Studio files
+.vs/
+*.user
+*.suo
