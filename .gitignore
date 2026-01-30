@@ -25,11 +25,16 @@ dist-ssr
 
 
 
-# Build results
+# Build results - standard patterns
+**/bin/
+**/obj/
 [Dd]ebug/
 [Rr]elease/
-bin/
-obj/
+
+# Specific for .NET
+*.deps.json
+*.runtimeconfig.json
+*.dgspec.json
 
 # Node modules (for React)
 node_modules/

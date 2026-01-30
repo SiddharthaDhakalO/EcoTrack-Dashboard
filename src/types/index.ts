@@ -1,5 +1,6 @@
 export interface Activity {
     id: number;
+    userId?: string; // User ID for API integration
     type: string;
     duration: number;
     carbonProduced: number;
