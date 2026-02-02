@@ -9,13 +9,13 @@ import ActivityTable from './components/ActivityTable';
 import HistoryPage from './components/HistoryPage';
 import ExtensionHistory from './components/ExtensionHistory';
 import { useEco } from './context/EcoContext';
+import AuthContainer from './components/Auth/AuthContainer';
 
 function App() {
   const [currentView, setCurrentView] = useState('dashboard');
   const [timeRange, setTimeRange] = useState('Last 30 days');
-
   // Use Context for state management
-  const { activities, addActivity, clearActivities, totalCarbon } = useEco();
+  const { activities, addActivity, clearActivities, totalCarbon, user, logout, isLoading } = useEco();
 
   // Theme State
   const [theme, setTheme] = useState(() => {
@@ -68,6 +68,17 @@ function App() {
 
   const stats = getStats();
 
+  // Show loading screen
+  if (isLoading) {
+    return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>Loading EcoTrack...</div>;
+  }
+
+  // Show login if no user
+  if (!user) {
+    return <AuthContainer />;
+  }
+
+  // Show dashboard if user logged in
   return (
     <div className='app-container'>
       <Header

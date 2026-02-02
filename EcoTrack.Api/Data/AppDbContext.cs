@@ -1,13 +1,15 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity;
 using EcoTrack.Api.Models;
 
 namespace EcoTrack.Api.Data
 {
-    public class AppDbContext : DbContext
+    // Inherit from IdentityDbContext to include User tables
+    public class AppDbContext : IdentityDbContext<IdentityUser>
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
         public DbSet<Activity> Activities { get; set; }
-        // We will add Users and Goals here later
     }
 }

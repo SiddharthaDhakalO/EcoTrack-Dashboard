@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import type { Activity } from '../types';
 import { activityService } from '../services/activityServices';
 import { calculateCarbon } from '../assets/Utility/carbonFngine';
-import { activityApi } from '../services/api';
+import { activityApi, authApi } from '../services/api';
 
 declare const chrome: any;
 
@@ -13,16 +13,62 @@ interface EcoContextType {
     totalCarbon: number;
     isLoading: boolean;
     error: string | null;
+    user: { id: string; email: string } | null;
+    login: (email: string, password: string) => Promise<void>;
+    register: (username: string, email: string, password: string) => Promise<void>;
+    logout: () => void;
 }
 
 const EcoContext = createContext<EcoContextType | undefined>(undefined);
-
-const USER_ID = "demo-user-123"; // Temporary until we build Auth
 
 export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const [activities, setActivities] = useState<Activity[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [user, setUser] = useState<{ id: string; email: string } | null>(null);
+
+    // Check if user is already logged in on mount
+    useEffect(() => {
+        const savedUserId = localStorage.getItem('eco_user_id');
+        const savedUserEmail = localStorage.getItem('eco_user_email');
+        if (savedUserId && savedUserEmail) {
+            setUser({ id: savedUserId, email: savedUserEmail });
+        }
+    }, []);
+
+    // Get current user ID (for backward compatibility)
+    const USER_ID = user?.id || "demo-user-123";
+
+    // Login function
+    const login = async (email: string, password: string) => {
+        try {
+            const response = await authApi.login(email, password);
+            setUser({ id: response.userId, email: response.email });
+            localStorage.setItem('eco_user_id', response.userId);
+            localStorage.setItem('eco_user_email', response.email);
+        } catch (error) {
+            console.error('Login failed:', error);
+            throw error;
+        }
+    };
+
+    // Register function
+    const register = async (username: string, email: string, password: string) => {
+        try {
+            await authApi.register(username, email, password);
+        } catch (error) {
+            console.error('Registration failed:', error);
+            throw error;
+        }
+    };
+
+    // Logout function
+    const logout = () => {
+        setUser(null);
+        localStorage.removeItem('eco_user_id');
+        localStorage.removeItem('eco_user_email');
+        setActivities([]);
+    };
 
     // Load initial data from API on mount
     useEffect(() => {
@@ -47,7 +93,7 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         };
 
         loadInitialData();
-    }, []);
+    }, [USER_ID]);
 
     // Save to localStorage as backup (for offline functionality)
     useEffect(() => {
@@ -117,7 +163,7 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         if (!isLoading) {
             syncExtensionData();
         }
-    }, [isLoading]);
+    }, [isLoading, USER_ID]);
 
     // Listen for real-time updates from extension via content script
     useEffect(() => {
@@ -180,7 +226,7 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         return () => {
             window.removeEventListener('message', messageListener);
         };
-    }, []);
+    }, [USER_ID]);
 
     const addActivity = async (type: string, duration: number) => {
         const carbonProduced = calculateCarbon(type, duration);
@@ -226,13 +272,22 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const totalCarbon = activities.reduce((sum, a) => sum + a.carbonProduced, 0);
 
     return (
-        <EcoContext.Provider value={{ activities, addActivity, clearActivities, totalCarbon, isLoading, error }}>
+        <EcoContext.Provider value={{
+            activities,
+            addActivity,
+            clearActivities,
+            totalCarbon,
+            isLoading,
+            error,
+            user,
+            login,
+            register,
+            logout
+        }}>
             {children}
         </EcoContext.Provider>
     );
 };
-
-
 
 // Custom hook for easy access
 export const useEco = () => {
