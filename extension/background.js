@@ -7,52 +7,103 @@ const TRACKED_SERVICES = [
   { name: 'Google Search', match: 'google.com/search', type: 'Browsing' }
 ];
 
-function broadcastToDashboard(activity) {
-  // Send to all tabs running on localhost (the dashboard)
-  chrome.tabs.query({}, (tabs) => {
-    tabs.forEach((tab) => {
-      // Only send to localhost tabs (where dashboard is running)
-      if (tab.url && (tab.url.includes('localhost') || tab.url.includes('127.0.0.1'))) {
-        chrome.tabs.sendMessage(tab.id, {
-          type: "NEW_ACTIVITY",
-          data: activity
-        }).catch(() => {
-          // Ignore errors if content script not loaded yet
-          console.log('Could not send to tab', tab.id);
-        });
-      }
-    });
-  });
+let startTime = null;
+let currentService = null;
+let currentTabId = null;
 
-  console.log('📤 Broadcast activity to dashboard tabs:', activity);
+// Helper to sync to Database
+async function syncToDatabase(activityData) {
+    const API_URL = "http://localhost:5046/api/activities";
+    try {
+        const response = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(activityData)
+        });
+        if (response.ok) {
+            console.log("✅ Synced to SQL Server");
+        } else {
+            console.error("❌ Sync failed - Status:", response.status);
+        }
+    } catch (err) {
+        console.error("❌ Sync failed", err);
+    }
 }
 
-chrome.webNavigation.onCompleted.addListener((details) => {
-  if (details.frameId === 0) {
-    const service = TRACKED_SERVICES.find(s => details.url.includes(s.match));
-    if (service) {
-      console.log('🎯 Service detected:', service.name, 'on', details.url);
-
-      const activity = {
-        id: Date.now(),
-        type: service.type,
-        serviceName: service.name,
-        carbonProduced: 0, // We will calculate this in the engine
-        timestamp: new Date().toISOString()
-      };
-
-      // Save to storage
-      chrome.storage.local.get(['ext-activities'], (result) => {
-        const list = result['ext-activities'] || [];
-        list.push(activity);
-        chrome.storage.local.set({ 'ext-activities': list }, () => {
-          console.log('💾 Activity saved to storage:', activity);
-          console.log('📊 Total activities in storage:', list.length + 1);
+// Helper to broadcast activity to dashboard (localhost tabs)
+function broadcastToDashboard(activity) {
+    chrome.tabs.query({}, (tabs) => {
+        tabs.forEach((tab) => {
+            if (tab.url && (tab.url.includes('localhost:5173') || tab.url.includes('localhost:5174'))) {
+                chrome.tabs.sendMessage(tab.id, {
+                    type: "NEW_ACTIVITY",
+                    data: activity
+                }).catch(() => {
+                    // Ignore errors for tabs without content script
+                });
+            }
         });
+    });
+}
 
-        // Tell the dashboard immediately
-        broadcastToDashboard(activity);
-      });
+// Logic to end a session and calculate duration
+async function endSession() {
+    if (startTime && currentService) {
+        const endTime = Date.now();
+        const durationMinutes = (endTime - startTime) / 1000 / 60;
+
+        if (durationMinutes > 0.05) { // Log if spent more than 3 seconds
+            const finalActivity = {
+                userId: "demo-user-123", // Replace with real ID later
+                type: currentService.type,
+                serviceName: currentService.name,
+                duration: parseFloat(durationMinutes.toFixed(2)),
+                timestamp: new Date().toISOString(),
+                source: 'extension'
+            };
+
+            console.log(`⏱️ Ending session for ${currentService.name}. Duration: ${durationMinutes.toFixed(2)}m`);
+
+            // Sync to database
+            await syncToDatabase(finalActivity);
+
+            // Broadcast to dashboard for real-time updates
+            broadcastToDashboard(finalActivity);
+        }
     }
-  }
+    startTime = null;
+    currentService = null;
+}
+
+// Logic to start a new tracking session
+function startSession(url, tabId) {
+    const service = TRACKED_SERVICES.find(s => url.includes(s.match));
+    if (service) {
+        currentService = service;
+        startTime = Date.now();
+        currentTabId = tabId;
+        console.log(`🚀 Starting session for ${service.name}`);
+    }
+}
+
+// 1. Listen for Tab Switches
+chrome.tabs.onActivated.addListener(async (activeInfo) => {
+    await endSession();
+    const tab = await chrome.tabs.get(activeInfo.tabId);
+    if (tab.url) startSession(tab.url, activeInfo.tabId);
+});
+
+// 2. Listen for URL changes in the SAME tab
+chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
+    if (changeInfo.url) {
+        await endSession();
+        startSession(changeInfo.url, tabId);
+    }
+});
+
+// 3. Listen for Window/Tab closure
+chrome.tabs.onRemoved.addListener(async (tabId) => {
+    if (tabId === currentTabId) {
+        await endSession();
+    }
 });

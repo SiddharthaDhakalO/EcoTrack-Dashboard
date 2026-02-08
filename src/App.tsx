@@ -10,6 +10,7 @@ import HistoryPage from './components/HistoryPage';
 import ExtensionHistory from './components/ExtensionHistory';
 import { useEco } from './context/EcoContext';
 import AuthContainer from './components/Auth/AuthContainer';
+import GoalTracker from './components/GoalTracker';
 
 function App() {
   const [currentView, setCurrentView] = useState('dashboard');
@@ -48,7 +49,18 @@ function App() {
       manualLogged: 0
     };
 
-    const dailyAvg = totalCarbon / 30; // Simplified logic for demo
+    const dailyAvg = activities.length > 0
+    ? totalCarbon / (new Set(activities.map(a => {
+        const timestamp = a.timestamp;
+        if (!timestamp) {
+          return new Date().toISOString().split('T')[0]; // Use today's date if no timestamp
+        } else if (typeof timestamp === 'string') {
+          return timestamp.split('T')[0];
+        } else {
+          return new Date(timestamp).toISOString().split('T')[0];
+        }
+      })).size || 1)
+    : 0;
     const typeCounts: Record<string, number> = {};
     const typeImpact: Record<string, number> = {};
 
@@ -136,6 +148,11 @@ function App() {
               trend="↘ Stable"
             />
           </div>
+
+          <div className="section-header">
+            <h2 className="section-title">Daily Carbon Budget</h2>
+          </div>
+          <GoalTracker totalCarbon={totalCarbon} />
 
           <div className="section-header">
             <h2 className="section-title">Analytics & Logging</h2>

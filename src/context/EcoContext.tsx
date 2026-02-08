@@ -115,15 +115,15 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                         try {
                             // Save each extension activity to API
                             for (const ex of extData) {
+                               const duration = ex.duration || 1; 
                                 const activity = {
                                     userId: USER_ID,
                                     type: ex.type,
-                                    duration: 1, // Assume 1 min per visit
-                                    carbonProduced: calculateCarbon(ex.type, 1),
+                                    duration, 
+                                    carbonProduced: calculateCarbon(ex.type, duration),
                                     timestamp: ex.timestamp || new Date().toISOString(),
                                     serviceName: ex.serviceName
                                 };
-
                                 await activityApi.saveActivity(activity);
                                 console.log('✅ Synced extension activity to API:', activity);
                             }
@@ -138,15 +138,18 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                         } catch (error) {
                             console.error('❌ Failed to sync extension data to API:', error);
                             // Fallback: merge locally
-                            const convertedData: Activity[] = extData.map((ex: any) => ({
-                                id: ex.id || Date.now() + Math.random(),
-                                type: ex.type,
-                                duration: 1,
-                                carbonProduced: calculateCarbon(ex.type, 1),
-                                timestamp: ex.timestamp,
-                                source: 'extension' as const,
-                                serviceName: ex.serviceName
-                            }));
+                            const convertedData: Activity[] = extData.map((ex: any) => {
+                                const duration = ex.duration || 1;
+                                return {
+                                    id: ex.id || Date.now() + Math.random(),
+                                    type: ex.type,
+                                    duration: duration,
+                                    carbonProduced: calculateCarbon(ex.type, duration),
+                                    timestamp: ex.timestamp,
+                                    source: 'extension' as const,
+                                    serviceName: ex.serviceName
+                                };
+                            });
 
                             setActivities(prev => {
                                 const combined = [...prev, ...convertedData];
@@ -173,17 +176,17 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                 console.log('📨 Dashboard received activity from extension:', event.data);
 
                 const extActivity = event.data.data;
-                const duration = 1; // Assume 1 min per visit
-                const carbonProduced = calculateCarbon(extActivity.type, duration);
+                const duration = extActivity.duration || 1; 
+const carbonProduced = calculateCarbon(extActivity.type, duration);
 
-                const newActivity = {
-                    userId: USER_ID,
-                    type: extActivity.type,
-                    duration,
-                    carbonProduced,
-                    timestamp: extActivity.timestamp || new Date().toISOString(),
-                    serviceName: extActivity.serviceName
-                };
+               const newActivity = {
+    userId: USER_ID,
+    type: extActivity.type,
+    duration, // Now precise!
+    carbonProduced,
+    timestamp: extActivity.timestamp || new Date().toISOString(),
+    serviceName: extActivity.serviceName
+};
 
                 try {
                     // Save extension activity to API

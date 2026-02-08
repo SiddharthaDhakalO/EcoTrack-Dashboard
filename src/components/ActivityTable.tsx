@@ -1,6 +1,6 @@
 import type { Activity } from '../types';
 import './ActivityTable.css';
-
+import { formatDuration } from '../assets/Utility/formatters';
 interface Props {
   activities: Activity[];
 }
@@ -33,7 +33,7 @@ const ActivityTable = ({ activities }: Props) => {
               </span>
               {activity.type}
             </td>
-            <td>{activity.duration} mins</td>
+            <td>{formatDuration(activity.duration)}</td>
             <td>
               <span className="emission-value">
                 {activity.carbonProduced.toFixed(3)}
