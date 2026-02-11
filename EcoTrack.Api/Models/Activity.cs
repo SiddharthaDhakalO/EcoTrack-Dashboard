@@ -8,6 +8,7 @@ namespace EcoTrack.Api.Models
         public string ServiceName { get; set; } = string.Empty; // YouTube, Spotify
         public double Duration { get; set; }               // Minutes
         public double CarbonProduced { get; set; }         // Calculated value
+        public string Source { get; set; } = "manual";     // "manual" or "extension"
         public DateTime Timestamp { get; set; } = DateTime.UtcNow;
     }
 }

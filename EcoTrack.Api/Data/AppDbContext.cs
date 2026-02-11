@@ -11,5 +11,6 @@ namespace EcoTrack.Api.Data
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
         public DbSet<Activity> Activities { get; set; }
+        public DbSet<UserSettings> UserSettings { get; set; }
     }
 }

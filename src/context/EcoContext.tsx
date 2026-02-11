@@ -17,6 +17,8 @@ interface EcoContextType {
     login: (email: string, password: string) => Promise<void>;
     register: (username: string, email: string, password: string) => Promise<void>;
     logout: () => void;
+    dailyGoal: number;
+    updateGoal: (newGoal: number) => Promise<void>;
 }
 
 const EcoContext = createContext<EcoContextType | undefined>(undefined);
@@ -26,6 +28,15 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [user, setUser] = useState<{ id: string; email: string } | null>(null);
+    const [dailyGoal, setDailyGoal] = useState(() => {
+        const saved = localStorage.getItem('eco_daily_goal');
+        return saved ? parseFloat(saved) : 0.5;
+    });
+
+    const updateGoal = async (newGoal: number) => {
+        setDailyGoal(newGoal);
+        localStorage.setItem('eco_daily_goal', newGoal.toString());
+    };
 
     // Check if user is already logged in on mount
     useEffect(() => {
@@ -115,12 +126,12 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                         try {
                             // Save each extension activity to API
                             for (const ex of extData) {
-                               const duration = ex.duration || 1; 
+                               const duration = ex.duration ?? 1;
                                 const activity = {
                                     userId: USER_ID,
                                     type: ex.type,
-                                    duration, 
-                                    carbonProduced: calculateCarbon(ex.type, duration),
+                                    duration,
+                                    carbonProduced: ex.carbonProduced ?? calculateCarbon(ex.type, duration),
                                     timestamp: ex.timestamp || new Date().toISOString(),
                                     serviceName: ex.serviceName
                                 };
@@ -139,12 +150,12 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                             console.error('❌ Failed to sync extension data to API:', error);
                             // Fallback: merge locally
                             const convertedData: Activity[] = extData.map((ex: any) => {
-                                const duration = ex.duration || 1;
+                                const duration = ex.duration ?? 1;
                                 return {
                                     id: ex.id || Date.now() + Math.random(),
                                     type: ex.type,
                                     duration: duration,
-                                    carbonProduced: calculateCarbon(ex.type, duration),
+                                    carbonProduced: ex.carbonProduced ?? calculateCarbon(ex.type, duration),
                                     timestamp: ex.timestamp,
                                     source: 'extension' as const,
                                     serviceName: ex.serviceName
@@ -176,49 +187,55 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                 console.log('📨 Dashboard received activity from extension:', event.data);
 
                 const extActivity = event.data.data;
-                const duration = extActivity.duration || 1; 
-const carbonProduced = calculateCarbon(extActivity.type, duration);
+                const duration = extActivity.duration ?? 1;
+                const carbonProduced = extActivity.carbonProduced ?? calculateCarbon(extActivity.type, duration);
 
-               const newActivity = {
-    userId: USER_ID,
-    type: extActivity.type,
-    duration, // Now precise!
-    carbonProduced,
-    timestamp: extActivity.timestamp || new Date().toISOString(),
-    serviceName: extActivity.serviceName
-};
+                console.log(`📊 Extension activity: ${extActivity.serviceName} | ${duration}m | ${carbonProduced} kg CO₂e`);
+
+                // Build activity with the correct logged-in user ID
+                const newActivity = {
+                    userId: USER_ID,
+                    type: extActivity.type,
+                    duration,
+                    carbonProduced,
+                    timestamp: extActivity.timestamp || new Date().toISOString(),
+                    serviceName: extActivity.serviceName,
+                    source: 'extension' as const
+                };
 
                 try {
-                    // Save extension activity to API
+                    // Save to API with the correct userId
                     await activityApi.saveActivity(newActivity);
-                    console.log('✅ Extension activity saved to API:', newActivity);
+                    console.log('✅ Extension activity saved to API with userId:', USER_ID);
 
-                    // Reload from API to get the server-generated ID
+                    // Reload from API
                     const updatedList = await activityApi.getActivities(USER_ID);
                     setActivities(updatedList);
+
+                    // Clear this activity from chrome.storage since it's now in the DB
+                    if (typeof chrome !== 'undefined' && chrome.storage) {
+                        chrome.storage.local.get(['ext-activities'], (result: any) => {
+                            const pending = result['ext-activities'] || [];
+                            // Remove the activity we just saved (match by timestamp)
+                            const remaining = pending.filter((a: any) => a.timestamp !== extActivity.timestamp);
+                            chrome.storage.local.set({ 'ext-activities': remaining });
+                        });
+                    }
                 } catch (error) {
                     console.error('❌ Failed to save extension activity to API:', error);
-                    // Fallback to local state
+                    // Fallback to local state (chrome.storage still has the backup)
                     const fallbackActivity: Activity = {
-                        id: extActivity.id || Date.now(),
+                        id: Date.now(),
                         type: extActivity.type,
                         duration,
                         carbonProduced,
-                        timestamp: extActivity.timestamp,
+                        timestamp: extActivity.timestamp || new Date().toISOString(),
                         source: 'extension' as const,
                         serviceName: extActivity.serviceName
                     };
 
-                    setActivities(prev => {
-                        // Prevent duplicates
-                        const exists = prev.some(a => a.id === fallbackActivity.id);
-                        if (exists) {
-                            console.log('⚠️ Duplicate activity ignored:', fallbackActivity.id);
-                            return prev;
-                        }
-                        console.log('✅ Extension activity added locally:', fallbackActivity);
-                        return [...prev, fallbackActivity];
-                    });
+                    setActivities(prev => [...prev, fallbackActivity]);
+                    console.log('✅ Extension activity added locally (API offline):', fallbackActivity);
                 }
             }
         };
@@ -240,7 +257,8 @@ const carbonProduced = calculateCarbon(extActivity.type, duration);
             duration,
             carbonProduced,
             timestamp: new Date().toISOString(),
-            serviceName: "Manual Entry"
+            serviceName: "Manual Entry",
+            source: 'manual' as const
         };
 
         try {
@@ -285,7 +303,9 @@ const carbonProduced = calculateCarbon(extActivity.type, duration);
             user,
             login,
             register,
-            logout
+            logout,
+            dailyGoal,
+            updateGoal
         }}>
             {children}
         </EcoContext.Provider>

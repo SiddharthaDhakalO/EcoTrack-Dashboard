@@ -10,13 +10,13 @@ import HistoryPage from './components/HistoryPage';
 import ExtensionHistory from './components/ExtensionHistory';
 import { useEco } from './context/EcoContext';
 import AuthContainer from './components/Auth/AuthContainer';
-import GoalTracker from './components/GoalTracker';
+import GoalProgress from './components/GoalProgress';
 
 function App() {
   const [currentView, setCurrentView] = useState('dashboard');
   const [timeRange, setTimeRange] = useState('Last 30 days');
   // Use Context for state management
-  const { activities, addActivity, clearActivities, totalCarbon, user, logout, isLoading } = useEco();
+  const { activities, addActivity, clearActivities, totalCarbon, user, logout, isLoading, dailyGoal } = useEco();
 
   // Theme State
   const [theme, setTheme] = useState(() => {
@@ -29,6 +29,12 @@ function App() {
     localStorage.setItem('theme', theme);
   }, [theme]);
 
+
+  const todayStr = new Date().toDateString();
+  const totalToday = activities
+  .filter(a => a.timestamp && new Date(a.timestamp).toDateString() === todayStr)
+  .reduce((sum, a) => sum + a.carbonProduced, 0);
+  
   const toggleTheme = () => {
     setTheme(prev => prev === 'light' ? 'dark' : 'light');
   };
@@ -99,11 +105,11 @@ function App() {
         theme={theme}
         toggleTheme={toggleTheme}
       />
-
+  
       {currentView === 'dashboard' ? (
         <main className="main-content">
           <ImpactHero total={totalCarbon} period="This Month" />
-
+          <GoalProgress totalConsumed={totalToday} goal={dailyGoal} />
           <div className="controls-bar">
             {/* Dashboard-specific controls */}
             <select
@@ -148,11 +154,6 @@ function App() {
               trend="↘ Stable"
             />
           </div>
-
-          <div className="section-header">
-            <h2 className="section-title">Daily Carbon Budget</h2>
-          </div>
-          <GoalTracker totalCarbon={totalCarbon} />
 
           <div className="section-header">
             <h2 className="section-title">Analytics & Logging</h2>

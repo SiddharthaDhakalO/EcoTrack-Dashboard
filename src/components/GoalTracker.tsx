@@ -1,7 +1,9 @@
 import './GoalTracker.css';
+import { useEco } from '../context/EcoContext';
 
 const GoalTracker = ({ totalCarbon }: { totalCarbon: number }) => {
-  const DAILY_BUDGET = 0.5; // 0.5kg CO2e per day limit
+  const { dailyGoal } = useEco();
+  const DAILY_BUDGET = dailyGoal;
   const percentage = Math.min((totalCarbon / DAILY_BUDGET) * 100, 100);
 
   const getStatusColor = () => {
