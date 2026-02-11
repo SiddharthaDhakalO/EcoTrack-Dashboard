@@ -22,3 +22,25 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+
+
+# Build results - standard patterns
+**/bin/
+**/obj/
+[Dd]ebug/
+[Rr]elease/
+
+# Specific for .NET
+*.deps.json
+*.runtimeconfig.json
+*.dgspec.json
+
+# Node modules (for React)
+node_modules/
+.env
+
+# Visual Studio files
+.vs/
+*.user
+*.suo

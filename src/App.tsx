@@ -9,13 +9,14 @@ import ActivityTable from './components/ActivityTable';
 import HistoryPage from './components/HistoryPage';
 import ExtensionHistory from './components/ExtensionHistory';
 import { useEco } from './context/EcoContext';
+import AuthContainer from './components/Auth/AuthContainer';
+import GoalProgress from './components/GoalProgress';
 
 function App() {
   const [currentView, setCurrentView] = useState('dashboard');
   const [timeRange, setTimeRange] = useState('Last 30 days');
-
   // Use Context for state management
-  const { activities, addActivity, clearActivities, totalCarbon } = useEco();
+  const { activities, addActivity, clearActivities, totalCarbon, user, logout, isLoading, dailyGoal } = useEco();
 
   // Theme State
   const [theme, setTheme] = useState(() => {
@@ -28,6 +29,12 @@ function App() {
     localStorage.setItem('theme', theme);
   }, [theme]);
 
+
+  const todayStr = new Date().toDateString();
+  const totalToday = activities
+  .filter(a => a.timestamp && new Date(a.timestamp).toDateString() === todayStr)
+  .reduce((sum, a) => sum + a.carbonProduced, 0);
+  
   const toggleTheme = () => {
     setTheme(prev => prev === 'light' ? 'dark' : 'light');
   };
@@ -48,7 +55,18 @@ function App() {
       manualLogged: 0
     };
 
-    const dailyAvg = totalCarbon / 30; // Simplified logic for demo
+    const dailyAvg = activities.length > 0
+    ? totalCarbon / (new Set(activities.map(a => {
+        const timestamp = a.timestamp;
+        if (!timestamp) {
+          return new Date().toISOString().split('T')[0]; // Use today's date if no timestamp
+        } else if (typeof timestamp === 'string') {
+          return timestamp.split('T')[0];
+        } else {
+          return new Date(timestamp).toISOString().split('T')[0];
+        }
+      })).size || 1)
+    : 0;
     const typeCounts: Record<string, number> = {};
     const typeImpact: Record<string, number> = {};
 
@@ -68,6 +86,17 @@ function App() {
 
   const stats = getStats();
 
+  // Show loading screen
+  if (isLoading) {
+    return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>Loading EcoTrack...</div>;
+  }
+
+  // Show login if no user
+  if (!user) {
+    return <AuthContainer />;
+  }
+
+  // Show dashboard if user logged in
   return (
     <div className='app-container'>
       <Header
@@ -76,11 +105,11 @@ function App() {
         theme={theme}
         toggleTheme={toggleTheme}
       />
-
+  
       {currentView === 'dashboard' ? (
         <main className="main-content">
           <ImpactHero total={totalCarbon} period="This Month" />
-
+          <GoalProgress totalConsumed={totalToday} goal={dailyGoal} />
           <div className="controls-bar">
             {/* Dashboard-specific controls */}
             <select
