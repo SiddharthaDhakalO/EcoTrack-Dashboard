@@ -31,12 +31,13 @@ namespace EcoTrack.Api.Controller
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginModel model)
         {
-            var result = await _signInManager.PasswordSignInAsync(model.Email, model.Password, false, false);
+            var user = await _userManager.FindByEmailAsync(model.Email);
+            if (user == null)
+                return Unauthorized();
+
+            var result = await _signInManager.PasswordSignInAsync(user.UserName!, model.Password, false, false);
             if (result.Succeeded)
             {
-                var user = await _userManager.FindByEmailAsync(model.Email);
-                if (user == null)
-                    return Unauthorized();
                 return Ok(new { UserId = user.Id, Email = user.Email });
             }
             return Unauthorized();

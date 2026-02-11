@@ -30,6 +30,9 @@ dist-ssr
 **/obj/
 [Dd]ebug/
 [Rr]elease/
+bin/
+obj/
+
 
 # Specific for .NET
 *.deps.json
