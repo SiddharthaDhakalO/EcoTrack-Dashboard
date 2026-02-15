@@ -78,8 +78,21 @@ function broadcastToDashboard(activity) {
 
 // ========== SESSION MANAGEMENT ==========
 
+async function getActiveUserId() {
+    const result = await chrome.storage.local.get("current_eco_user");
+    return result.current_eco_user ? result.current_eco_user.id : null;
+}
+
 // End current tracking session and log the activity
 async function endSession() {
+    const userId = await getActiveUserId();
+
+    if (!userId) {
+        console.warn("⚠️ No user logged in. Tracking paused.");
+        await clearSessionState();
+        return;
+    }
+
     const state = await getSessionState();
 
     if (state.startTime && state.currentService) {
@@ -93,6 +106,7 @@ async function endSession() {
             const carbonProduced = calculateCarbon(state.currentService.type, duration);
 
             const finalActivity = {
+                userId: userId,
                 type: state.currentService.type,
                 serviceName: state.currentService.name,
                 duration: duration,
@@ -124,6 +138,23 @@ async function startSession(url, tabId) {
         console.log(`🚀 Tracking started: ${service.name} (${service.type})`);
     }
 }
+
+// ========== MESSAGE LISTENER (from content script / dashboard) ==========
+
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (message.source === 'ecotrack-dashboard') {
+        if (message.type === 'USER_LOGIN') {
+            chrome.storage.local.set({ "current_eco_user": message.data }, () => {
+                console.log("✅ User logged in (synced to extension):", message.data.email);
+            });
+        } else if (message.type === 'USER_LOGOUT') {
+            chrome.storage.local.remove("current_eco_user", () => {
+                console.log("✅ User logged out (cleared from extension)");
+            });
+        }
+    }
+    return true;
+});
 
 // ========== EVENT LISTENERS ==========
 

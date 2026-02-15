@@ -4,9 +4,10 @@ import ActivityTable from './ActivityTable';
 interface HistoryPageProps {
     activities: Activity[];
     onClearHistory: () => void;
+    onDeleteActivity: (id: number) => void;
 }
 
-const HistoryPage = ({ activities, onClearHistory }: HistoryPageProps) => {
+const HistoryPage = ({ activities, onClearHistory, onDeleteActivity }: HistoryPageProps) => {
     const totalEmissions = activities.reduce((acc, curr) => acc + curr.carbonProduced, 0);
     const autoTracked = activities.filter(a => a.source === 'extension').length;
     const manualLogged = activities.filter(a => a.source === 'manual').length;
@@ -58,7 +59,7 @@ const HistoryPage = ({ activities, onClearHistory }: HistoryPageProps) => {
             </div>
 
             <div className="card">
-                <ActivityTable activities={activities} />
+                <ActivityTable activities={activities} onDelete={onDeleteActivity} />
             </div>
         </div>
     );

@@ -32,4 +32,17 @@ public class ActivitiesController : ControllerBase
             .OrderByDescending(a => a.Timestamp)
             .ToListAsync();
     }
+
+    // DELETE: api/activities/5
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteActivity(int id)
+    {
+        var activity = await _context.Activities.FindAsync(id);
+        if (activity == null)
+            return NotFound();
+
+        _context.Activities.Remove(activity);
+        await _context.SaveChangesAsync();
+        return Ok(new { message = "Activity deleted successfully!" });
+    }
 }

@@ -14,6 +14,7 @@ interface EcoContextType {
     isLoading: boolean;
     error: string | null;
     user: { id: string; email: string } | null;
+    deleteActivity: (id: number) => Promise<void>;
     login: (email: string, password: string) => Promise<void>;
     register: (username: string, email: string, password: string) => Promise<void>;
     logout: () => void;
@@ -54,7 +55,18 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const login = async (email: string, password: string) => {
         try {
             const response = await authApi.login(email, password);
-            setUser({ id: response.userId, email: response.email });
+            const loggedInUser = { id: response.userId, email: response.email };
+
+            setUser(loggedInUser);
+
+            // Sync with extension via postMessage (content script relays to chrome.storage)
+            // chrome.storage is NOT available in web page context, so we use postMessage
+            window.postMessage({
+                source: 'ecotrack-dashboard',
+                type: 'USER_LOGIN',
+                data: loggedInUser
+            }, '*');
+
             localStorage.setItem('eco_user_id', response.userId);
             localStorage.setItem('eco_user_email', response.email);
         } catch (error) {
@@ -76,6 +88,13 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     // Logout function
     const logout = () => {
         setUser(null);
+
+        // Notify extension that user logged out
+        window.postMessage({
+            source: 'ecotrack-dashboard',
+            type: 'USER_LOGOUT'
+        }, '*');
+
         localStorage.removeItem('eco_user_id');
         localStorage.removeItem('eco_user_email');
         setActivities([]);
@@ -290,6 +309,16 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setActivities([]);
     };
 
+    const deleteActivity = async (id: number) => {
+        try {
+            await activityApi.deleteActivity(id);
+            setActivities(prev => prev.filter(a => a.id !== id));
+        } catch (error) {
+            console.error('Failed to delete activity:', error);
+            throw error;
+        }
+    };
+
     const totalCarbon = activities.reduce((sum, a) => sum + a.carbonProduced, 0);
 
     return (
@@ -297,6 +326,7 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             activities,
             addActivity,
             clearActivities,
+            deleteActivity,
             totalCarbon,
             isLoading,
             error,

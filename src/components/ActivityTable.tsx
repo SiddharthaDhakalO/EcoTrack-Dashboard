@@ -3,9 +3,10 @@ import './ActivityTable.css';
 import { formatDuration } from '../assets/Utility/formatters';
 interface Props {
   activities: Activity[];
+  onDelete?: (id: number) => void;
 }
 
-const ActivityTable = ({ activities }: Props) => {
+const ActivityTable = ({ activities, onDelete }: Props) => {
   if (activities.length === 0) {
     return <div className="empty-state">No activities logged yet. Start tracking to see your history!</div>;
   }
@@ -18,6 +19,7 @@ const ActivityTable = ({ activities }: Props) => {
           <th>Duration</th>
           <th>Emissions (kg CO₂)</th>
           <th>Source</th>
+          {onDelete && <th>Action</th>}
         </tr>
       </thead>
       <tbody>
@@ -50,6 +52,20 @@ const ActivityTable = ({ activities }: Props) => {
                 {activity.source === 'extension' ? '🔌 Auto' : '✏️ Manual'}
               </span>
             </td>
+            {onDelete && (
+              <td>
+                <button
+                  className="delete-btn"
+                  onClick={() => {
+                    if (window.confirm('Are you sure you want to delete this activity?')) {
+                      onDelete(activity.id);
+                    }
+                  }}
+                >
+                  Delete
+                </button>
+              </td>
+            )}
           </tr>
         ))}
       </tbody>

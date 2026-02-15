@@ -22,6 +22,12 @@ export const activityApi = {
   saveActivity: async (activity: Omit<Activity, 'id'>) => {
     const response = await apiClient.post('/activities', activity);
     return response.data;
+  },
+
+  // DELETE an activity by ID
+  deleteActivity: async (id: number) => {
+    const response = await apiClient.delete(`/activities/${id}`);
+    return response.data;
   }
 };
 

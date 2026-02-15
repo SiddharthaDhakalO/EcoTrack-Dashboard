@@ -16,7 +16,7 @@ function App() {
   const [currentView, setCurrentView] = useState('dashboard');
   const [timeRange, setTimeRange] = useState('Last 30 days');
   // Use Context for state management
-  const { activities, addActivity, clearActivities, totalCarbon, user, logout, isLoading, dailyGoal } = useEco();
+  const { activities, addActivity, clearActivities, deleteActivity, totalCarbon, user, logout, isLoading, dailyGoal } = useEco();
 
   // Theme State
   const [theme, setTheme] = useState(() => {
@@ -30,9 +30,21 @@ function App() {
   }, [theme]);
 
 
-  const todayStr = new Date().toDateString();
+  const now = new Date();
+  const todayStr = now.toDateString();
+  const currentMonth = now.getMonth();
+  const currentYear = now.getFullYear();
+
   const totalToday = activities
   .filter(a => a.timestamp && new Date(a.timestamp).toDateString() === todayStr)
+  .reduce((sum, a) => sum + a.carbonProduced, 0);
+
+  const monthlyCarbon = activities
+  .filter(a => {
+    if (!a.timestamp) return false;
+    const d = new Date(a.timestamp);
+    return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
+  })
   .reduce((sum, a) => sum + a.carbonProduced, 0);
   
   const toggleTheme = () => {
@@ -108,7 +120,7 @@ function App() {
   
       {currentView === 'dashboard' ? (
         <main className="main-content">
-          <ImpactHero total={totalCarbon} period="This Month" />
+          <ImpactHero total={monthlyCarbon} period="This Month" />
           <GoalProgress totalConsumed={totalToday} goal={dailyGoal} />
           <div className="controls-bar">
             {/* Dashboard-specific controls */}
@@ -168,11 +180,11 @@ function App() {
             <h2 className="section-title">Recent Activity (Last 5)</h2>
           </div>
           <div className="card" style={{ overflow: 'hidden' }}>
-            <ActivityTable activities={activities.slice(-5)} />
+            <ActivityTable activities={activities.slice(-5)} onDelete={deleteActivity} />
           </div>
         </main>
       ) : currentView === 'history' ? (
-        <HistoryPage activities={activities} onClearHistory={handleClearHistory} />
+        <HistoryPage activities={activities} onClearHistory={handleClearHistory} onDeleteActivity={deleteActivity} />
       ) : currentView === 'extension' ? (
         <ExtensionHistory />
       ) : (
