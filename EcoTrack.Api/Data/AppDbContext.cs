@@ -12,5 +12,6 @@ namespace EcoTrack.Api.Data
 
         public DbSet<Activity> Activities { get; set; }
         public DbSet<UserSettings> UserSettings { get; set; }
+        public DbSet<DailySummary> DailySummaries { get; set; }
     }
 }
