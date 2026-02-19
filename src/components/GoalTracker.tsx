@@ -29,6 +29,7 @@ const GoalTracker = ({ totalCarbon }: { totalCarbon: number }) => {
 
   return (
     <div className="goal-card">
+      <h3>📊 Daily Carbon Budget</h3>
       <div className="progress-bar-bg">
         <div
           className="progress-bar-fill"

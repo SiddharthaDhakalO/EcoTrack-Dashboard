@@ -1,4 +1,6 @@
 import React from 'react';
+import './GoalProgress.css';
+import { useEco } from '../context/EcoContext';
 
 interface Props {
   totalConsumed: number;
@@ -15,20 +17,41 @@ const GoalProgress: React.FC<Props> = ({ totalConsumed, goal }) => {
     return '#10b981'; // Green (Safe)
   };
 
+  const getStatusMessage = () => {
+    if (totalConsumed > goal) {
+      return { message: '⚠️ Budget Exceeded!', type: 'warning' };
+    } else if (percentage <= 25) {
+      return { message: '🌟 Excellent progress!', type: 'success' };
+    } else if (percentage <= 50) {
+      return { message: '✅ Great job!', type: 'success' };
+    } else if (percentage <= 75) {
+      return { message: '👍 Good progress!', type: 'success' };
+    }
+    return null;
+  };
+
+  const statusMessage = getStatusMessage();
+
   return (
-    <div className="goal-card card">
-      <h3>Daily Carbon Budget</h3>
+    <div className="goal-card">
+      <h3>💰 Daily Carbon Budget</h3>
       <div className="progress-container">
         <div 
           className="progress-bar" 
           style={{ width: `${percentage}%`, backgroundColor: getColor() }}
         ></div>
       </div>
+      
       <div className="goal-stats">
         <span>{totalConsumed.toFixed(3)} kg used</span>
-        <span>Goal: {goal} kg</span>
+        <span>Goal: {goal.toFixed(2)} kg</span>
       </div>
-      {percentage >= 100 && <p className="limit-alert">⚠️ You have reached your daily limit!</p>}
+
+      {statusMessage && (
+        <div className={statusMessage.type === 'warning' ? 'warning' : 'success-message'}>
+          {statusMessage.message}
+        </div>
+      )}
     </div>
   );
 };

@@ -1,5 +1,6 @@
 import axios from 'axios';
 import type { Activity } from '../types';
+import type { DateSummaryDto } from '../types';
 
 // Use the correct API base URL (not the Swagger URL)
 const API_BASE_URL = 'http://localhost:5046/api'; 
@@ -10,7 +11,19 @@ const apiClient = axios.create({
     'Content-Type': 'application/json',
   },
 });
-
+export const analyticsApi = {
+    getSummary: async (userId: string, range: 'daily' | 'weekly' | 'monthly' | 'yearly') => {
+        // Use the interface we just created
+        const response = await apiClient.get<DateSummaryDto[]>(`/analytics/summary/${userId}/${range}`);
+        return response.data;
+    }
+};
+// export const analyticsApi = {
+//     getSummary: async (userId: string, range: 'daily' | 'weekly' | 'monthly' | 'yearly') => {
+//         const response = await apiClient.get<DateSummaryDto[]>(`/analytics/summary/${userId}/${range}`);
+//         return response.data;
+//     }
+// };
 export const activityApi = {
   // GET all activities from SQL Server
   getActivities: async (userId: string) => {
@@ -42,4 +55,7 @@ export const authApi = {
     const response = await apiClient.post('/auth/register', { username, email, password });
     return response.data;
   }
+
+
+
 };
