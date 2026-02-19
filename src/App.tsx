@@ -6,17 +6,19 @@ import './App.css';
 import LogActivityForm from './components/LogActivityForm';
 import EmissionsChart from './components/EmissionsCharts';
 import ActivityTable from './components/ActivityTable';
+import RecentUsage from './components/RecentUsage';
 import HistoryPage from './components/HistoryPage';
-import ExtensionHistory from './components/ExtensionHistory';
+import ProfilePage from './components/Profile/ProfilePage';
 import { useEco } from './context/EcoContext';
 import AuthContainer from './components/Auth/AuthContainer';
 import GoalProgress from './components/GoalProgress';
+import CarbonFilter from './components/CarbonFilter';
 
 function App() {
   const [currentView, setCurrentView] = useState('dashboard');
-  const [timeRange, setTimeRange] = useState('Last 30 days');
+  const [filteredActivities, setFilteredActivities] = useState<typeof activities>([]);
   // Use Context for state management
-  const { activities, addActivity, clearActivities, deleteActivity, totalCarbon, user, logout, isLoading, dailyGoal } = useEco();
+  const { activities, addActivity, clearActivities, deleteActivity, totalCarbon, user, isLoading, dailyGoal } = useEco();
 
   // Theme State
   const [theme, setTheme] = useState(() => {
@@ -28,6 +30,11 @@ function App() {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('theme', theme);
   }, [theme]);
+
+  // Initialize filtered activities with all activities
+  useEffect(() => {
+    setFilteredActivities(activities);
+  }, [activities]);
 
 
   const now = new Date();
@@ -122,19 +129,8 @@ function App() {
         <main className="main-content">
           <ImpactHero total={monthlyCarbon} period="This Month" />
           <GoalProgress totalConsumed={totalToday} goal={dailyGoal} />
-          <div className="controls-bar">
-            {/* Dashboard-specific controls */}
-            <select
-              value={timeRange}
-              onChange={(e) => setTimeRange(e.target.value)}
-              className="time-select"
-            >
-              <option value="Last 7 days">Last 7 days</option>
-              <option value="Last 30 days">Last 30 days</option>
-              <option value="Last 6 months">Last 6 months</option>
-              <option value="Last year">Last year</option>
-            </select>
-          </div>
+          
+          <CarbonFilter activities={activities} onFilterChange={setFilteredActivities} />
 
           <div className='stats-grid'>
             <StateCard
@@ -177,16 +173,14 @@ function App() {
           </div>
 
           <div className="section-header">
-            <h2 className="section-title">Recent Activity (Last 5)</h2>
+            <h2 className="section-title">Recent Usage Timeline</h2>
           </div>
-          <div className="card" style={{ overflow: 'hidden' }}>
-            <ActivityTable activities={activities.slice(-5)} onDelete={deleteActivity} />
-          </div>
+          <RecentUsage activities={activities.slice(0, 10)} onDelete={deleteActivity} />
         </main>
       ) : currentView === 'history' ? (
         <HistoryPage activities={activities} onClearHistory={handleClearHistory} onDeleteActivity={deleteActivity} />
-      ) : currentView === 'extension' ? (
-        <ExtensionHistory />
+      ) : currentView === 'profile' ? (
+        <ProfilePage onLogout={() => setCurrentView('dashboard')} />
       ) : (
         <div className="main-content" style={{ padding: '4rem', textAlign: 'center' }}>
           <h2>Community Feature Coming Soon! 🌱</h2>

@@ -1,3 +1,30 @@
+.activity-table-wrapper {
+    max-height: 600px;
+    overflow-y: auto;
+    overflow-x: auto;
+    border-radius: var(--radius);
+    border: 2px solid var(--border-color);
+}
+
+.activity-table-wrapper::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.activity-table-wrapper::-webkit-scrollbar-track {
+    background: var(--bg-app);
+    border-radius: 4px;
+}
+
+.activity-table-wrapper::-webkit-scrollbar-thumb {
+    background: var(--primary);
+    border-radius: 4px;
+}
+
+.activity-table-wrapper::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-hover);
+}
+
 .activity-table {
     width: 100%;
     border-collapse: collapse;

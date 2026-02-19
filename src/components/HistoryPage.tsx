@@ -59,7 +59,9 @@ const HistoryPage = ({ activities, onClearHistory, onDeleteActivity }: HistoryPa
             </div>
 
             <div className="card">
-                <ActivityTable activities={activities} onDelete={onDeleteActivity} />
+                <div className="activity-table-wrapper">
+                    <ActivityTable activities={activities} onDelete={onDeleteActivity} />
+                </div>
             </div>
         </div>
     );
