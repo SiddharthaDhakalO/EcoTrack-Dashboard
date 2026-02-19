@@ -1,4 +1,5 @@
 import './Header.css';
+import { useState } from 'react';
 import { useEco } from '../context/EcoContext';
 
 interface HeaderProps {
@@ -9,7 +10,17 @@ interface HeaderProps {
 }
 
 const Header = ({ currentView, onNavigate, theme, toggleTheme }: HeaderProps) => {
-  const { user, logout } = useEco();
+  const { user } = useEco();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const handleNavClick = (view: string) => {
+    onNavigate(view);
+    setMobileMenuOpen(false);
+  };
+
+  const handleProfileClick = () => {
+    handleNavClick('profile');
+  };
 
   return (
     <nav className="navbar">
@@ -18,28 +29,22 @@ const Header = ({ currentView, onNavigate, theme, toggleTheme }: HeaderProps) =>
         <span className="logo-text">EcoTrack</span>
       </div>
 
-      <div className="nav-center">
+      <div className={`nav-center ${mobileMenuOpen ? 'mobile-open' : ''}`}>
         <button
           className={`nav-btn ${currentView === 'dashboard' ? 'active' : ''}`}
-          onClick={() => onNavigate('dashboard')}
+          onClick={() => handleNavClick('dashboard')}
         >
           Dashboard
         </button>
         <button
           className={`nav-btn ${currentView === 'history' ? 'active' : ''}`}
-          onClick={() => onNavigate('history')}
+          onClick={() => handleNavClick('history')}
         >
           History
         </button>
         <button
-          className={`nav-btn ${currentView === 'extension' ? 'active' : ''}`}
-          onClick={() => onNavigate('extension')}
-        >
-          🔌 Extension
-        </button>
-        <button
           className={`nav-btn ${currentView === 'community' ? 'active' : ''}`}
-          onClick={() => onNavigate('community')}
+          onClick={() => handleNavClick('community')}
         >
           Community
         </button>
@@ -54,27 +59,23 @@ const Header = ({ currentView, onNavigate, theme, toggleTheme }: HeaderProps) =>
           {theme === 'light' ? '🌙' : '☀️'}
         </button>
 
+        <button
+          className="hamburger-menu"
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          title="Toggle menu"
+        >
+          {mobileMenuOpen ? '✕' : '☰'}
+        </button>
+
         {user && (
           <div className="user-profile-dropdown">
-            <button className="profile-avatar" title={user.email}>
+            <button 
+              className="profile-avatar" 
+              onClick={handleProfileClick}
+              title="View profile"
+            >
               {user.email.charAt(0).toUpperCase()}
             </button>
-            <div className="profile-dropdown-content">
-              <div className="profile-info">
-                <div className="profile-avatar-large">
-                  {user.email.charAt(0).toUpperCase()}
-                </div>
-                <div className="profile-details">
-                  <p className="profile-email">{user.email}</p>
-                  <p className="profile-id">ID: {user.id.substring(0, 8)}...</p>
-                </div>
-              </div>
-              <div className="profile-divider"></div>
-              <button onClick={logout} className="btn-logout">
-                <span>🚪</span>
-                Logout
-              </button>
-            </div>
           </div>
         )}
       </div>
