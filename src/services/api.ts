@@ -5,12 +5,20 @@ import type { DateSummaryDto } from '../types';
 // Use the correct API base URL (not the Swagger URL)
 const API_BASE_URL = 'http://localhost:5046/api'; 
 
-const apiClient = axios.create({
-  baseURL: API_BASE_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
+
+
+export const apiClient = axios.create({
+    baseURL: API_BASE_URL, 
+    headers: {
+        'Content-Type': 'application/json'
+    }
 });
+// const apiClient = axios.create({
+//   baseURL: API_BASE_URL,
+//   headers: {
+//     'Content-Type': 'application/json',
+//   },
+// });
 export const analyticsApi = {
     getSummary: async (userId: string, range: 'daily' | 'weekly' | 'monthly' | 'yearly') => {
         // Use the interface we just created

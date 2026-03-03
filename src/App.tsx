@@ -9,6 +9,7 @@ import ActivityTable from './components/ActivityTable';
 import RecentUsage from './components/RecentUsage';
 import HistoryPage from './components/HistoryPage';
 import ProfilePage from './components/Profile/ProfilePage';
+import PredictionsTab from './components/PredictionsTab';
 import { useEco } from './context/EcoContext';
 import AuthContainer from './components/Auth/AuthContainer';
 import GoalProgress from './components/GoalProgress';
@@ -162,7 +163,20 @@ function App() {
               trend="↘ Stable"
             />
           </div>
+          <div className="section-header">
+      <h2 className="section-title">AI-Powered Insights</h2>
+    </div>
 
+    {/* ADD THE PREDICTIONS TAB HERE TO SEE IT ON THE DASHBOARD */}
+    <div className="predictions-container" style={{ marginBottom: '2rem' }}>
+       <PredictionsTab
+         userId={user?.id || ''}
+         historicalData={activities.map(a => ({
+           date: a.timestamp ? new Date(a.timestamp).toISOString() : new Date().toISOString(),
+           actual: a.carbonProduced
+         }))}
+       />
+    </div>
           <div className="section-header">
             <h2 className="section-title">Analytics & Logging</h2>
           </div>
@@ -177,6 +191,17 @@ function App() {
           </div>
           <RecentUsage activities={activities.slice(0, 10)} onDelete={deleteActivity} />
         </main>
+      // ) : currentView === 'predictions' ? (
+      //   <main className="main-content">
+      //     <ImpactHero total={monthlyCarbon} period="This Month" />
+      //     <PredictionsTab
+      //       userId={user?.id || ''}
+      //       historicalData={activities.map(a => ({
+      //         date: a.timestamp ? new Date(a.timestamp).toLocaleDateString() : new Date().toLocaleDateString(),
+      //         actual: a.carbonProduced
+      //       }))}
+      //     />
+      //   </main>
       ) : currentView === 'history' ? (
         <HistoryPage activities={activities} onClearHistory={handleClearHistory} onDeleteActivity={deleteActivity} />
       ) : currentView === 'profile' ? (

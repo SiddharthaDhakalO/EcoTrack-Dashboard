@@ -42,7 +42,7 @@
 }
 
 .activity-table td {
-    padding: 1rem;
+    padding: 0.875rem 1rem;
     border-bottom: 1px solid var(--border-color);
     color: var(--text-main);
     font-size: 0.95rem;
@@ -56,29 +56,93 @@
     border-bottom: none;
 }
 
+/* Activity Type Cell */
+.activity-type-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 500;
+}
+
+.activity-icon {
+    font-size: 1.2em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Date & Time Cell */
+.datetime-cell {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* Duration Cell */
+.duration-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 500;
+}
+
+/* Source Badge */
+.source-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.source-badge.extension {
+    background-color: #dbeafe;
+    color: #0c4a6e;
+}
+
+.source-badge.manual {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
 .emission-value {
     font-weight: 600;
     color: var(--primary);
     background: rgba(5, 150, 105, 0.1);
-    padding: 0.25rem 0.5rem;
+    padding: 0.35rem 0.75rem;
     border-radius: 4px;
     display: inline-block;
+    min-width: 70px;
+    text-align: center;
 }
 
 .delete-btn {
-    padding: 4px 12px;
+    padding: 0.5rem 1rem;
     border: none;
-    border-radius: 4px;
+    border-radius: 6px;
     background-color: #fee2e2;
     color: #dc2626;
-    font-size: 0.85rem;
+    font-size: 0.8rem;
     font-weight: 500;
     cursor: pointer;
-    transition: background-color 0.2s;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
 }
 
 .delete-btn:hover {
     background-color: #fecaca;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(220, 38, 38, 0.2);
+}
+
+.delete-btn:active {
+    transform: translateY(0);
 }
 
 .empty-state {
@@ -86,4 +150,30 @@
     padding: 3rem;
     color: var(--text-secondary);
     font-style: italic;
+    font-size: 1rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .activity-table {
+        font-size: 0.85rem;
+    }
+
+    .activity-table th,
+    .activity-table td {
+        padding: 0.75rem 0.5rem;
+    }
+
+    .activity-type-cell {
+        gap: 0.5rem;
+    }
+
+    .activity-icon {
+        font-size: 1rem;
+    }
+
+    .delete-btn {
+        padding: 0.35rem 0.5rem;
+        font-size: 0.75rem;
+    }
 }

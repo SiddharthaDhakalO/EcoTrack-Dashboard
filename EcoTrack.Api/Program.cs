@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using EcoTrack.Api.Data;
+using EcoTrack.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,6 +24,10 @@ builder.Services.AddIdentity<IdentityUser, IdentityRole>(options => {
 })
 .AddEntityFrameworkStores<AppDbContext>();
 
+
+
+// Register the AI Forecasting Service
+builder.Services.AddScoped<ForecastingService>();
 // Add CORS for React frontend
 builder.Services.AddCors(options =>
 {

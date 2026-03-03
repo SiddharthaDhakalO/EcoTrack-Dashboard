@@ -25,7 +25,7 @@ const Header = ({ currentView, onNavigate, theme, toggleTheme }: HeaderProps) =>
   return (
     <nav className="navbar">
       <div className="nav-left" onClick={() => onNavigate('dashboard')} style={{ cursor: 'pointer' }}>
-        <span className="logo-icon">🍃</span>
+        <img src="/logo.png" alt="EcoTrack Logo" className="logo-icon" />
         <span className="logo-text">EcoTrack</span>
       </div>
 
