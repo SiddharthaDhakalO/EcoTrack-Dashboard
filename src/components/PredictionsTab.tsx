@@ -86,13 +86,13 @@ const PredictionsTab = ({ userId, historicalData }: PredictionsTabProps) => {
         }, ...forecastData.slice(1)] : [])
     ];
 
-    if (isLoading) return <div className="p-6 text-center">Analysing patterns via ML.NET...</div>;
-    if (error) return <div className="p-6 text-red-500 text-center">Error: {error}</div>;
+    if (isLoading) return <div className="card" style={{ padding: '1rem', textAlign: 'center' }}>Analysing patterns via ML.NET...</div>;
+    if (error) return <div className="card" style={{ padding: '1rem', textAlign: 'center', color: '#bf3d3d' }}>Error: {error}</div>;
 
     return (
-        <div className="bg-white p-6 rounded-lg shadow-md">
-            <h2 className="text-xl font-bold mb-4 text-green-800">7-Day Carbon Forecast</h2>
-            <div className="h-[400px] w-full">
+        <div className="card" style={{ padding: '1rem' }}>
+            <h2 style={{ margin: '0 0 0.8rem', fontSize: '1rem', color: 'var(--green-800)' }}>7-Day Carbon Forecast</h2>
+            <div style={{ height: 340, width: '100%' }}>
                 <ResponsiveContainer width="100%" height="100%">
                     <LineChart data={combinedData}>
                         <CartesianGrid strokeDasharray="3 3" vertical={false} />

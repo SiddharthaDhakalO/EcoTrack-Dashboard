@@ -1,257 +1,154 @@
 .carbon-filter-container {
-  background: linear-gradient(135deg, rgba(5, 150, 105, 0.03), rgba(59, 130, 246, 0.03));
-  border: 2px solid var(--border-color);
-  border-radius: var(--radius);
-  padding: 2rem;
-  margin-bottom: 2rem;
-  box-shadow: var(--shadow-md);
-}
-
-.filter-header {
-  margin-bottom: 1.5rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 1rem;
+  margin-bottom: 1rem;
 }
 
 .filter-header h3 {
-  margin: 0 0 0.5rem 0;
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--text-main);
+  margin: 0;
+  font-size: 1rem;
+}
+
+.period-buttons {
   display: flex;
-  align-items: center;
   gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0.75rem 0;
+}
+
+.period-btn {
+  border: 1px solid var(--border-color);
+  background: var(--surface-1);
+  border-radius: 999px;
+  padding: 0.44rem 0.8rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.period-btn.active {
+  background: var(--lime-300);
+  color: #2d4e2d;
+  border-color: #badf4b;
 }
 
 .filter-controls {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 1.25rem;
-  margin-bottom: 1.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
 }
 
 .filter-group {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.32rem;
 }
 
 .filter-group label {
-  font-size: 0.9rem;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
   font-weight: 600;
-  color: var(--text-main);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
 }
 
 .filter-group select,
 .filter-group input {
-  padding: 0.75rem 1rem;
-  border: 2px solid var(--border-color);
-  border-radius: 8px;
-  font-size: 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  padding: 0.56rem 0.7rem;
+  background: var(--surface-0);
   color: var(--text-main);
-  background: var(--bg-card);
-  transition: all 0.2s ease;
-  font-family: inherit;
-}
-
-.filter-group select:hover,
-.filter-group input:hover {
-  border-color: var(--primary);
-}
-
-.filter-group select:focus,
-.filter-group input:focus {
-  outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.1);
-}
-
-[data-theme='dark'] .filter-group select,
-[data-theme='dark'] .filter-group input {
-  background: rgba(31, 41, 55, 0.8);
-  color: #e5e7eb;
-  border-color: rgba(255, 255, 255, 0.1);
-}
-
-[data-theme='dark'] .filter-group select:focus,
-[data-theme='dark'] .filter-group input:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2);
 }
 
 .date-range-inputs {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-}
-
-.period-buttons {
-  display: flex;
   gap: 0.75rem;
-  flex-wrap: wrap;
-  margin-bottom: 1.25rem;
-}
-
-.period-btn {
-  padding: 0.65rem 1.25rem;
-  border: 2px solid var(--border-color);
-  border-radius: 8px;
-  background: var(--bg-card);
-  color: var(--text-main);
-  cursor: pointer;
-  font-size: 0.9rem;
-  font-weight: 600;
-  transition: all 0.2s ease;
-  white-space: nowrap;
-}
-
-.period-btn:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-}
-
-.period-btn.active {
-  background: var(--primary);
-  color: white;
-  border-color: var(--primary);
-  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
 }
 
 .filter-actions {
   display: flex;
-  gap: 1rem;
-  margin-top: 1.5rem;
-  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.9rem;
 }
 
 .filter-actions button {
-  padding: 0.75rem 1.5rem;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 0.95rem;
-  font-weight: 600;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  padding: 0.58rem 0.95rem;
+  font-size: 0.78rem;
+  font-weight: 700;
 }
 
-.filter-actions .filter-apply {
-  background: var(--primary);
-  color: white;
-  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.15);
+.filter-apply {
+  background: var(--green-900);
+  color: #effde7;
 }
 
-.filter-actions .filter-apply:hover {
-  background: var(--primary-hover);
-  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
-  transform: translateY(-2px);
-}
-
-.filter-actions .filter-reset {
-  background: transparent;
+.filter-reset {
+  background: var(--surface-1);
   color: var(--text-secondary);
-  border: 2px solid var(--border-color);
-}
-
-.filter-actions .filter-reset:hover {
-  color: var(--text-main);
-  border-color: var(--text-secondary);
 }
 
 .filter-results {
-  margin-top: 2rem;
-  padding-top: 2rem;
-  border-top: 2px solid var(--border-color);
+  border-top: 1px solid var(--border-color);
+  margin-top: 1rem;
+  padding-top: 1rem;
 }
 
 .results-summary {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1rem;
-  margin-bottom: 1.5rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
 }
 
 .result-card {
-  background: linear-gradient(135deg, rgba(5, 150, 105, 0.08), rgba(59, 130, 246, 0.08));
-  padding: 1.25rem;
-  border-radius: 10px;
-  border: 2px solid rgba(5, 150, 105, 0.2);
-  text-align: center;
-  transition: all 0.2s ease;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 0.75rem;
+  background: #fbfdf5;
 }
 
-.result-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-lg);
-  border-color: var(--primary);
-}
-
-.result-card .result-label {
-  font-size: 0.85rem;
+.result-label {
+  font-size: 0.68rem;
   color: var(--text-secondary);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.3rem;
 }
 
-.result-card .result-value {
-  font-size: 1.75rem;
+.result-value {
+  font-size: 1.15rem;
   font-weight: 700;
-  color: var(--primary);
 }
 
-.result-card .result-unit {
-  font-size: 0.9rem;
-  color: var(--text-secondary);
-  margin-top: 0.25rem;
+.result-unit {
+  font-size: 0.7rem;
+  color: var(--text-light);
 }
 
 .filter-empty-state {
-  padding: 3rem 2rem;
+  margin-top: 0.8rem;
+  padding: 1rem;
+  border: 1px dashed var(--border-color);
+  border-radius: 12px;
   text-align: center;
   color: var(--text-secondary);
-  background: var(--bg-app);
-  border-radius: 10px;
-  margin-top: 1.5rem;
 }
 
-.filter-empty-state p {
-  margin: 0.5rem 0 0 0;
-  font-size: 1rem;
+@media (max-width: 920px) {
+  .filter-controls,
+  .results-summary {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
-[data-theme='dark'] .carbon-filter-container {
-  background: linear-gradient(135deg, rgba(5, 150, 105, 0.05), rgba(59, 130, 246, 0.05));
-  border-color: rgba(255, 255, 255, 0.1);
-}
+@media (max-width: 640px) {
+  .filter-controls,
+  .date-range-inputs,
+  .results-summary {
+    grid-template-columns: 1fr;
+  }
 
-[data-theme='dark'] .result-card {
-  background: linear-gradient(135deg, rgba(5, 150, 105, 0.1), rgba(59, 130, 246, 0.1));
-  border-color: rgba(5, 150, 105, 0.3);
-}
-
-[data-theme='dark'] .period-btn {
-  background: rgba(31, 41, 55, 0.8);
-  border-color: rgba(255, 255, 255, 0.1);
-  color: #e5e7eb;
-}
-
-[data-theme='dark'] .period-btn:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-}
-
-[data-theme='dark'] .period-btn.active {
-  background: var(--primary);
-  color: white;
-  border-color: var(--primary);
-}
-
-[data-theme='dark'] .filter-empty-state {
-  background: rgba(31, 41, 55, 0.5);
+  .filter-actions {
+    flex-direction: column;
+  }
 }

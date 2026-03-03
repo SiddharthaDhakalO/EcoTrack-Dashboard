@@ -22,43 +22,46 @@ const Header = ({ currentView, onNavigate, theme, toggleTheme }: HeaderProps) =>
     handleNavClick('profile');
   };
 
+  const navItems = [
+    { id: 'dashboard', label: 'Dashboard', icon: '◎' },
+    { id: 'history', label: 'Carbon Emissions', icon: '◌' },
+    { id: 'profile', label: 'Reduction Initiatives', icon: '◍' },
+    { id: 'analytics', label: 'Analytics', icon: '◈' },
+    { id: 'community', label: 'Generate Reports', icon: '▣' },
+    { id: 'support', label: 'Help & Support', icon: '◒' },
+  ];
+
   return (
-    <nav className="navbar">
-      <div className="nav-left" onClick={() => onNavigate('dashboard')} style={{ cursor: 'pointer' }}>
-        <img src="/logo.png" alt="EcoTrack Logo" className="logo-icon" />
-        <span className="logo-text">EcoTrack</span>
-      </div>
+    <>
+      <aside className={`sidebar ${mobileMenuOpen ? 'open' : ''}`}>
+        <div className="brand-block" onClick={() => onNavigate('dashboard')}>
+          <img src="/logo.png" alt="EcoTrack Logo" className="logo-icon" />
+          <div className="brand-copy">
+            <span className="brand-title">EcoTrack</span>
+            <span className="brand-subtitle">Solutions</span>
+          </div>
+        </div>
 
-      <div className={`nav-center ${mobileMenuOpen ? 'mobile-open' : ''}`}>
-        <button
-          className={`nav-btn ${currentView === 'dashboard' ? 'active' : ''}`}
-          onClick={() => handleNavClick('dashboard')}
-        >
-          Dashboard
-        </button>
-        <button
-          className={`nav-btn ${currentView === 'history' ? 'active' : ''}`}
-          onClick={() => handleNavClick('history')}
-        >
-          History
-        </button>
-        <button
-          className={`nav-btn ${currentView === 'community' ? 'active' : ''}`}
-          onClick={() => handleNavClick('community')}
-        >
-          Community
-        </button>
-      </div>
+        <div className="side-nav">
+          {navItems.map((item) => (
+            <button
+              key={item.id}
+              className={`side-nav-btn ${currentView === item.id ? 'active' : ''}`}
+              onClick={() => handleNavClick(item.id)}
+            >
+              <span className="side-nav-icon">{item.icon}</span>
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </div>
 
-      <div className="nav-right">
-        <button
-          className="icon-btn"
-          onClick={toggleTheme}
-          title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-        >
-          {theme === 'light' ? '🌙' : '☀️'}
-        </button>
+        <div className="sidebar-tip">
+          <p className="tip-kicker">Did you know that..?</p>
+          <p className="tip-text">Using a bike twice a week can save up to 360 kg CO2e per year.</p>
+        </div>
+      </aside>
 
+      <header className="topbar">
         <button
           className="hamburger-menu"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -67,19 +70,37 @@ const Header = ({ currentView, onNavigate, theme, toggleTheme }: HeaderProps) =>
           {mobileMenuOpen ? '✕' : '☰'}
         </button>
 
-        {user && (
-          <div className="user-profile-dropdown">
-            <button 
-              className="profile-avatar" 
-              onClick={handleProfileClick}
-              title="View profile"
-            >
-              {user.email.charAt(0).toUpperCase()}
+        <div className="top-search">
+          <span className="search-icon">⌕</span>
+          <input type="text" placeholder="Type here to search..." />
+        </div>
+
+        <div className="top-actions">
+          <button className="icon-btn" title="Notifications">◔</button>
+          <button className="icon-btn" title="Messages">◌</button>
+
+          {user && (
+            <button className="user-pill" onClick={handleProfileClick}>
+              <span className="pill-avatar">{user.email.charAt(0).toUpperCase()}</span>
+              <span className="pill-text">
+                <strong>EcoTrack</strong>
+                <small>System Admin</small>
+              </span>
             </button>
-          </div>
-        )}
-      </div>
-    </nav>
+          )}
+
+          <button
+            className="icon-btn"
+            onClick={toggleTheme}
+            title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+          >
+            {theme === 'light' ? '◐' : '◑'}
+          </button>
+        </div>
+      </header>
+
+      {mobileMenuOpen && <div className="mobile-overlay" onClick={() => setMobileMenuOpen(false)} />}
+    </>
   );
 };
 

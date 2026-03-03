@@ -156,7 +156,7 @@ const CarbonFilter: React.FC<CarbonFilterProps> = ({ activities, onFilterChange 
   return (
     <div className="carbon-filter-container">
       <div className="filter-header">
-        <h3>🔍 Search Carbon Consumption</h3>
+        <h3>Search Carbon Consumption</h3>
       </div>
 
       {/* Period Selection */}
@@ -165,37 +165,37 @@ const CarbonFilter: React.FC<CarbonFilterProps> = ({ activities, onFilterChange 
           className={`period-btn ${filter.periodType === 'preset' && filter.preset === 'last7' ? 'active' : ''}`}
           onClick={() => handlePresetClick('last7')}
         >
-          📅 Last 7 Days
+          Last 7 Days
         </button>
         <button
           className={`period-btn ${filter.periodType === 'preset' && filter.preset === 'last30' ? 'active' : ''}`}
           onClick={() => handlePresetClick('last30')}
         >
-          📅 Last 30 Days
+          Last 30 Days
         </button>
         <button
           className={`period-btn ${filter.periodType === 'preset' && filter.preset === 'last6months' ? 'active' : ''}`}
           onClick={() => handlePresetClick('last6months')}
         >
-          📅 Last 6 Months
+          Last 6 Months
         </button>
         <button
           className={`period-btn ${filter.periodType === 'preset' && filter.preset === 'lastyear' ? 'active' : ''}`}
           onClick={() => handlePresetClick('lastyear')}
         >
-          📅 Last Year
+          Last Year
         </button>
         <button
           className={`period-btn ${filter.periodType === 'preset' && filter.preset === 'alltime' ? 'active' : ''}`}
           onClick={() => handlePresetClick('alltime')}
         >
-          📅 All Time
+          All Time
         </button>
         <button
           className={`period-btn ${showCustomRange ? 'active' : ''}`}
           onClick={() => setShowCustomRange(!showCustomRange)}
         >
-          📅 Custom Range
+          Custom Range
         </button>
       </div>
 
@@ -240,10 +240,10 @@ const CarbonFilter: React.FC<CarbonFilterProps> = ({ activities, onFilterChange 
       {/* Action Buttons */}
       <div className="filter-actions">
         <button className="filter-apply" onClick={handleApply}>
-          ✨ View Results ({filteredActivities.length})
+          View Results ({filteredActivities.length})
         </button>
         <button className="filter-reset" onClick={handleReset}>
-          🔄 Reset Filters
+          Reset Filters
         </button>
       </div>
 

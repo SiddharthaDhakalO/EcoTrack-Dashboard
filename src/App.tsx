@@ -5,7 +5,6 @@ import ImpactHero from './components/ImpactHero';
 import './App.css';
 import LogActivityForm from './components/LogActivityForm';
 import EmissionsChart from './components/EmissionsCharts';
-import ActivityTable from './components/ActivityTable';
 import RecentUsage from './components/RecentUsage';
 import HistoryPage from './components/HistoryPage';
 import ProfilePage from './components/Profile/ProfilePage';
@@ -14,29 +13,23 @@ import { useEco } from './context/EcoContext';
 import AuthContainer from './components/Auth/AuthContainer';
 import GoalProgress from './components/GoalProgress';
 import CarbonFilter from './components/CarbonFilter';
+import type { Activity } from './types';
 
 function App() {
   const [currentView, setCurrentView] = useState('dashboard');
-  const [filteredActivities, setFilteredActivities] = useState<typeof activities>([]);
-  // Use Context for state management
+  const [filteredActivities, setFilteredActivities] = useState<Activity[]>([]);
   const { activities, addActivity, clearActivities, deleteActivity, totalCarbon, user, isLoading, dailyGoal } = useEco();
 
-  // Theme State
-  const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('theme') || 'light';
-  });
+  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
 
-  // Persist Theme
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('theme', theme);
   }, [theme]);
 
-  // Initialize filtered activities with all activities
   useEffect(() => {
     setFilteredActivities(activities);
   }, [activities]);
-
 
   const now = new Date();
   const todayStr = now.toDateString();
@@ -44,20 +37,18 @@ function App() {
   const currentYear = now.getFullYear();
 
   const totalToday = activities
-  .filter(a => a.timestamp && new Date(a.timestamp).toDateString() === todayStr)
-  .reduce((sum, a) => sum + a.carbonProduced, 0);
+    .filter(a => a.timestamp && new Date(a.timestamp).toDateString() === todayStr)
+    .reduce((sum, a) => sum + a.carbonProduced, 0);
 
   const monthlyCarbon = activities
-  .filter(a => {
-    if (!a.timestamp) return false;
-    const d = new Date(a.timestamp);
-    return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
-  })
-  .reduce((sum, a) => sum + a.carbonProduced, 0);
-  
-  const toggleTheme = () => {
-    setTheme(prev => prev === 'light' ? 'dark' : 'light');
-  };
+    .filter(a => {
+      if (!a.timestamp) return false;
+      const d = new Date(a.timestamp);
+      return d.getMonth() === currentMonth && d.getFullYear() === currentYear;
+    })
+    .reduce((sum, a) => sum + a.carbonProduced, 0);
+
+  const toggleTheme = () => setTheme(prev => (prev === 'light' ? 'dark' : 'light'));
 
   const handleClearHistory = () => {
     if (window.confirm('Are you sure you want to clear your entire history?')) {
@@ -65,31 +56,28 @@ function App() {
     }
   };
 
-  // Derived Statistics
   const getStats = () => {
-    if (activities.length === 0) return {
-      dailyAvg: 0,
-      mostFrequent: 'None',
-      topImpact: 'None',
-      autoTracked: 0,
-      manualLogged: 0
-    };
+    if (activities.length === 0) {
+      return {
+        dailyAvg: 0,
+        mostFrequent: 'None',
+        topImpact: 'None',
+        autoTracked: 0,
+        manualLogged: 0
+      };
+    }
 
     const dailyAvg = activities.length > 0
-    ? totalCarbon / (new Set(activities.map(a => {
-        const timestamp = a.timestamp;
-        if (!timestamp) {
-          return new Date().toISOString().split('T')[0]; // Use today's date if no timestamp
-        } else if (typeof timestamp === 'string') {
-          return timestamp.split('T')[0];
-        } else {
+      ? totalCarbon / (new Set(activities.map(a => {
+          const timestamp = a.timestamp;
+          if (!timestamp) return new Date().toISOString().split('T')[0];
+          if (typeof timestamp === 'string') return timestamp.split('T')[0];
           return new Date(timestamp).toISOString().split('T')[0];
-        }
-      })).size || 1)
-    : 0;
+        })).size || 1)
+      : 0;
+
     const typeCounts: Record<string, number> = {};
     const typeImpact: Record<string, number> = {};
-
     const autoTracked = activities.filter(a => a.source === 'extension').length;
     const manualLogged = activities.filter(a => a.source === 'manual').length;
 
@@ -106,113 +94,130 @@ function App() {
 
   const stats = getStats();
 
-  // Show loading screen
+  const scopeOne = monthlyCarbon * 0.15;
+  const scopeTwo = monthlyCarbon * 0.21;
+  const scopeThree = Math.max(monthlyCarbon - scopeOne - scopeTwo, 0);
+
+  const renderPage = () => {
+    if (currentView === 'dashboard') {
+      return (
+        <main className="main-content">
+          <section className="metrics-row">
+            <ImpactHero total={monthlyCarbon} period="This Month" />
+            <div className="scope-breakdown-card card">
+              <h3>Scope Breakdown</h3>
+              <div className="scope-grid">
+                <div>
+                  <p>Scope 1 - Direct Emissions</p>
+                  <h4>{scopeOne.toFixed(2)} kg CO2e</h4>
+                </div>
+                <div>
+                  <p>Scope 2 - Indirect Emissions</p>
+                  <h4>{scopeTwo.toFixed(2)} kg CO2e</h4>
+                </div>
+                <div>
+                  <p>Scope 3 - Other Indirect Emissions</p>
+                  <h4>{scopeThree.toFixed(2)} kg CO2e</h4>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section className="main-panel card">
+            <GoalProgress totalConsumed={totalToday} goal={dailyGoal} />
+          </section>
+
+          <CarbonFilter activities={activities} onFilterChange={setFilteredActivities} />
+
+          <div className="stats-grid">
+            <StateCard icon="◆" value={activities.length} label="Activities Logged" subtext="Total entries" trend="↗ Increasing" />
+            <StateCard icon="◉" value={stats.autoTracked} label="Auto-Tracked" subtext="From extension" trend="✓ Active" />
+            <StateCard icon="◈" value={stats.topImpact} label="Highest Impact" subtext="Major contributor" trend="⚠ High" />
+            <StateCard icon="◍" value={`${stats.dailyAvg.toFixed(2)} kg`} label="Daily Average" subtext="Est. based on logs" trend="↘ Stable" />
+          </div>
+
+          <section className="dashboard-grid">
+            <LogActivityForm onAddActivity={addActivity} />
+            <EmissionsChart data={filteredActivities} />
+          </section>
+
+          <section className="predictions-container">
+            <PredictionsTab
+              userId={user?.id || ''}
+              historicalData={activities.map(a => ({
+                date: a.timestamp ? new Date(a.timestamp).toISOString() : new Date().toISOString(),
+                actual: a.carbonProduced
+              }))}
+            />
+          </section>
+
+          <section className="section-header">
+            <h2 className="section-title">Recent Usage Timeline</h2>
+          </section>
+          <RecentUsage activities={activities.slice(0, 10)} onDelete={deleteActivity} />
+        </main>
+      );
+    }
+
+    if (currentView === 'history') {
+      return <HistoryPage activities={activities} onClearHistory={handleClearHistory} onDeleteActivity={deleteActivity} />;
+    }
+
+    if (currentView === 'profile') {
+      return <ProfilePage onLogout={() => setCurrentView('dashboard')} />;
+    }
+
+    if (currentView === 'analytics') {
+      return (
+        <main className="main-content">
+          <div className="section-header">
+            <h2 className="section-title">Analytics</h2>
+          </div>
+          <CarbonFilter activities={activities} onFilterChange={setFilteredActivities} />
+          <div className="card analytics-panel">
+            <EmissionsChart data={filteredActivities} />
+          </div>
+          <div className="predictions-container">
+            <PredictionsTab
+              userId={user?.id || ''}
+              historicalData={activities.map(a => ({
+                date: a.timestamp ? new Date(a.timestamp).toISOString() : new Date().toISOString(),
+                actual: a.carbonProduced
+              }))}
+            />
+          </div>
+        </main>
+      );
+    }
+
+    return (
+      <div className="main-content empty-panel">
+        <h2>{currentView === 'support' ? 'Help & Support' : 'Generate Reports'} Coming Soon</h2>
+        <p>Current tracking, analytics, and profile features remain fully available.</p>
+        <button className="btn btn-primary" onClick={() => setCurrentView('dashboard')}>Back to Dashboard</button>
+      </div>
+    );
+  };
+
   if (isLoading) {
-    return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>Loading EcoTrack...</div>;
+    return <div className="full-center">Loading EcoTrack...</div>;
   }
 
-  // Show login if no user
   if (!user) {
     return <AuthContainer />;
   }
 
-  // Show dashboard if user logged in
   return (
-    <div className='app-container'>
+    <div className="app-container">
       <Header
         currentView={currentView}
         onNavigate={setCurrentView}
         theme={theme}
         toggleTheme={toggleTheme}
       />
-  
-      {currentView === 'dashboard' ? (
-        <main className="main-content">
-          <ImpactHero total={monthlyCarbon} period="This Month" />
-          <GoalProgress totalConsumed={totalToday} goal={dailyGoal} />
-          
-          <CarbonFilter activities={activities} onFilterChange={setFilteredActivities} />
-
-          <div className='stats-grid'>
-            <StateCard
-              icon="📝"
-              value={activities.length}
-              label="Activities Logged"
-              subtext="Total entries"
-              trend="↗ Increasing"
-            />
-            <StateCard
-              icon="🔌"
-              value={stats.autoTracked}
-              label="Auto-Tracked"
-              subtext="From extension"
-              trend="✓ Active"
-            />
-            <StateCard
-              icon="⚡"
-              value={stats.topImpact}
-              label="Highest Impact"
-              subtext="Major contributor"
-              trend="⚠️ High"
-            />
-            <StateCard
-              icon="📉"
-              value={`${stats.dailyAvg.toFixed(2)} kg`}
-              label="Daily Average"
-              subtext="Est. based on 30d"
-              trend="↘ Stable"
-            />
-          </div>
-          <div className="section-header">
-      <h2 className="section-title">AI-Powered Insights</h2>
-    </div>
-
-    {/* ADD THE PREDICTIONS TAB HERE TO SEE IT ON THE DASHBOARD */}
-    <div className="predictions-container" style={{ marginBottom: '2rem' }}>
-       <PredictionsTab
-         userId={user?.id || ''}
-         historicalData={activities.map(a => ({
-           date: a.timestamp ? new Date(a.timestamp).toISOString() : new Date().toISOString(),
-           actual: a.carbonProduced
-         }))}
-       />
-    </div>
-          <div className="section-header">
-            <h2 className="section-title">Analytics & Logging</h2>
-          </div>
-
-          <div className="dashboard-grid">
-            <LogActivityForm onAddActivity={addActivity} />
-            <EmissionsChart data={activities} />
-          </div>
-
-          <div className="section-header">
-            <h2 className="section-title">Recent Usage Timeline</h2>
-          </div>
-          <RecentUsage activities={activities.slice(0, 10)} onDelete={deleteActivity} />
-        </main>
-      // ) : currentView === 'predictions' ? (
-      //   <main className="main-content">
-      //     <ImpactHero total={monthlyCarbon} period="This Month" />
-      //     <PredictionsTab
-      //       userId={user?.id || ''}
-      //       historicalData={activities.map(a => ({
-      //         date: a.timestamp ? new Date(a.timestamp).toLocaleDateString() : new Date().toLocaleDateString(),
-      //         actual: a.carbonProduced
-      //       }))}
-      //     />
-      //   </main>
-      ) : currentView === 'history' ? (
-        <HistoryPage activities={activities} onClearHistory={handleClearHistory} onDeleteActivity={deleteActivity} />
-      ) : currentView === 'profile' ? (
-        <ProfilePage onLogout={() => setCurrentView('dashboard')} />
-      ) : (
-        <div className="main-content" style={{ padding: '4rem', textAlign: 'center' }}>
-          <h2>Community Feature Coming Soon! 🌱</h2>
-          <p>Join millions of others in tracking their carbon footprint.</p>
-          <button className="btn btn-primary" onClick={() => setCurrentView('dashboard')} style={{ marginTop: '1rem' }}>Back to Dashboard</button>
-        </div>
-      )}
+      <div className="content-shell">
+        {renderPage()}
+      </div>
     </div>
   );
 }
