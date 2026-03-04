@@ -22,11 +22,9 @@
   animation: fade-up 0.35s ease both;
 }
 
-.metrics-row {
-  display: grid;
-  grid-template-columns: minmax(260px, 1fr) 2fr;
-  gap: 1rem;
+.hero-section {
   margin-bottom: 1rem;
+  overflow: hidden;
 }
 
 .scope-breakdown-card {
@@ -144,7 +142,6 @@
 }
 
 @media (max-width: 920px) {
-  .metrics-row,
   .dashboard-grid {
     grid-template-columns: 1fr;
   }

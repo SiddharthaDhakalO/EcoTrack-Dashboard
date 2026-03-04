@@ -34,6 +34,19 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         return saved ? parseFloat(saved) : 0.5;
     });
 
+    const normalizeActivities = (items: Activity[]): Activity[] => {
+        return items.map((activity) => {
+            if (activity.duration > 0 && (!activity.carbonProduced || activity.carbonProduced <= 0)) {
+                const key = activity.serviceName || activity.type;
+                return {
+                    ...activity,
+                    carbonProduced: calculateCarbon(key, activity.duration)
+                };
+            }
+            return activity;
+        });
+    };
+
     const updateGoal = async (newGoal: number) => {
         setDailyGoal(newGoal);
         localStorage.setItem('eco_daily_goal', newGoal.toString());
@@ -109,7 +122,7 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
                 // Try to load from API first
                 const data = await activityApi.getActivities(USER_ID);
-                setActivities(data);
+                setActivities(normalizeActivities(data));
                 console.log('✅ Loaded activities from API:', data.length);
             } catch (err) {
                 console.log('⚠️ API unavailable, using localStorage fallback');
@@ -160,7 +173,7 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
                             // Reload all activities from API
                             const updatedList = await activityApi.getActivities(USER_ID);
-                            setActivities(updatedList);
+                            setActivities(normalizeActivities(updatedList));
 
                             // Clear extension storage after successful sync
                             chrome.storage.local.set({ 'ext-activities': [] });
@@ -229,7 +242,7 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
                     // Reload from API
                     const updatedList = await activityApi.getActivities(USER_ID);
-                    setActivities(updatedList);
+                    setActivities(normalizeActivities(updatedList));
 
                     // Clear this activity from chrome.storage since it's now in the DB
                     if (typeof chrome !== 'undefined' && chrome.storage) {
@@ -287,7 +300,7 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
             // 2. Reload from API to get the server-generated ID and ensure sync
             const updatedList = await activityApi.getActivities(USER_ID);
-            setActivities(updatedList);
+            setActivities(normalizeActivities(updatedList));
             console.log('✅ Activities reloaded from API');
         } catch (error) {
             console.error('❌ Failed to sync with API:', error);

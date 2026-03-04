@@ -1,5 +1,6 @@
 import type { Activity } from '../types';
 import ActivityTable from './ActivityTable';
+import { formatCarbon } from '../assets/Utility/formatters';
 
 interface HistoryPageProps {
     activities: Activity[];
@@ -39,7 +40,7 @@ const HistoryPage = ({ activities, onClearHistory, onDeleteActivity }: HistoryPa
                     <div style={{ fontSize: '1.2rem' }}>🌫️</div>
                     <div>
                         <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Total Emissions</p>
-                        <h2 style={{ margin: 0, fontSize: '1.5rem', color: 'var(--text-main)' }}>{totalEmissions.toFixed(2)} kg</h2>
+                        <h2 style={{ margin: 0, fontSize: '1.5rem', color: 'var(--text-main)' }}>{formatCarbon(totalEmissions)}</h2>
                     </div>
                 </div>
                 <div className="card" style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>

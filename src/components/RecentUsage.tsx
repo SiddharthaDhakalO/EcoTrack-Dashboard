@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import './RecentUsage.css';
 import type { Activity } from '../types';
+import { formatCarbon, parseEcoTimestamp } from '../assets/Utility/formatters';
 
 interface RecentUsageProps {
   activities: Activity[];
@@ -36,8 +37,8 @@ const RecentUsage: React.FC<RecentUsageProps> = ({ activities, onDelete }) => {
   };
 
   const formatTime = (timestamp?: string | number): string => {
-    if (!timestamp) return 'Unknown';
-    const date = new Date(timestamp);
+    const date = parseEcoTimestamp(timestamp);
+    if (!date) return 'Unknown';
     return date.toLocaleTimeString('en-US', {
       hour: '2-digit',
       minute: '2-digit',
@@ -46,8 +47,8 @@ const RecentUsage: React.FC<RecentUsageProps> = ({ activities, onDelete }) => {
   };
 
   const formatDate = (timestamp?: string | number): string => {
-    if (!timestamp) return 'Unknown';
-    const date = new Date(timestamp);
+    const date = parseEcoTimestamp(timestamp);
+    if (!date) return 'Unknown';
     return date.toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
@@ -111,8 +112,8 @@ const RecentUsage: React.FC<RecentUsageProps> = ({ activities, onDelete }) => {
               </td>
               <td>
                 <div className="carbon-cell">
-                  <span className="carbon-value">{activity.carbonProduced.toFixed(3)}</span>
-                  <span className="carbon-unit">kg CO₂e</span>
+                  <span className="carbon-value">{formatCarbon(activity.carbonProduced)}</span>
+                  <span className="carbon-unit">CO₂e</span>
                 </div>
               </td>
               <td>

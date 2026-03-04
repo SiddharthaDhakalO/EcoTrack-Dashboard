@@ -1,5 +1,6 @@
 import type { Activity } from '../types';
 import { ResponsiveContainer, BarChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip, Legend } from 'recharts';
+import { formatCarbon, parseEcoTimestamp } from '../assets/Utility/formatters';
 
 interface Props {
   data: Activity[];
@@ -36,7 +37,7 @@ const EmissionsChart = ({ data }: Props) => {
   };
 
   const year = data.length > 0
-    ? new Date(data[data.length - 1].timestamp || Date.now()).getFullYear()
+    ? (parseEcoTimestamp(data[data.length - 1].timestamp) || new Date()).getFullYear()
     : new Date().getFullYear();
 
   const monthlyData = MONTHS.map((month, index) => ({
@@ -50,8 +51,8 @@ const EmissionsChart = ({ data }: Props) => {
   }));
 
   data.forEach((activity) => {
-    if (!activity.timestamp) return;
-    const date = new Date(activity.timestamp);
+    const date = parseEcoTimestamp(activity.timestamp);
+    if (!date) return;
     if (date.getFullYear() !== year) return;
     const monthIndex = date.getMonth();
     const category = mapToCategory(activity.type);
@@ -67,7 +68,7 @@ const EmissionsChart = ({ data }: Props) => {
         <div>
           <p style={{ margin: 0, fontSize: '0.72rem', color: 'var(--text-secondary)', fontWeight: 600 }}>Monthly Emissions</p>
           <h3 style={{ margin: '0.2rem 0 0', fontSize: '1.7rem' }}>
-            {totalYear.toFixed(2)} <span style={{ color: 'var(--text-secondary)', fontWeight: 500, fontSize: '0.88em' }}>kg CO2e</span>
+            {formatCarbon(totalYear)} <span style={{ color: 'var(--text-secondary)', fontWeight: 500, fontSize: '0.88em' }}>CO2e</span>
           </h3>
         </div>
         <div style={{

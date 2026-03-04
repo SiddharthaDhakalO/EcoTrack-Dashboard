@@ -102,23 +102,24 @@ function App() {
     if (currentView === 'dashboard') {
       return (
         <main className="main-content">
-          <section className="metrics-row">
+          <section className="hero-section card">
             <ImpactHero total={monthlyCarbon} period="This Month" />
-            <div className="scope-breakdown-card card">
-              <h3>Scope Breakdown</h3>
-              <div className="scope-grid">
-                <div>
-                  <p>Scope 1 - Direct Emissions</p>
-                  <h4>{scopeOne.toFixed(2)} kg CO2e</h4>
-                </div>
-                <div>
-                  <p>Scope 2 - Indirect Emissions</p>
-                  <h4>{scopeTwo.toFixed(2)} kg CO2e</h4>
-                </div>
-                <div>
-                  <p>Scope 3 - Other Indirect Emissions</p>
-                  <h4>{scopeThree.toFixed(2)} kg CO2e</h4>
-                </div>
+          </section>
+
+          <section className="scope-breakdown-card card">
+            <h3>Scope Breakdown</h3>
+            <div className="scope-grid">
+              <div>
+                <p>Scope 1 - Direct Emissions</p>
+                <h4>{scopeOne.toFixed(2)} kg CO2e</h4>
+              </div>
+              <div>
+                <p>Scope 2 - Indirect Emissions</p>
+                <h4>{scopeTwo.toFixed(2)} kg CO2e</h4>
+              </div>
+              <div>
+                <p>Scope 3 - Other Indirect Emissions</p>
+                <h4>{scopeThree.toFixed(2)} kg CO2e</h4>
               </div>
             </div>
           </section>
