@@ -130,10 +130,10 @@ function App() {
           <CarbonFilter activities={activities} onFilterChange={setFilteredActivities} />
 
           <div className="stats-grid">
-            <StateCard icon="◆" value={activities.length} label="Activities Logged" subtext="Total entries" trend="↗ Increasing" />
-            <StateCard icon="◉" value={stats.autoTracked} label="Auto-Tracked" subtext="From extension" trend="✓ Active" />
-            <StateCard icon="◈" value={stats.topImpact} label="Highest Impact" subtext="Major contributor" trend="⚠ High" />
-            <StateCard icon="◍" value={`${stats.dailyAvg.toFixed(2)} kg`} label="Daily Average" subtext="Est. based on logs" trend="↘ Stable" />
+            <StateCard icon="📝" value={activities.length} label="Activities Logged" subtext="Total entries" trend="↗ Increasing" />
+            <StateCard icon="🔌" value={stats.autoTracked} label="Auto-Tracked" subtext="From extension" trend="✓ Active" />
+            <StateCard icon="⚡" value={stats.topImpact} label="Highest Impact" subtext="Major contributor" trend="⚠ High" />
+            <StateCard icon="📉" value={`${stats.dailyAvg.toFixed(2)} kg`} label="Daily Average" subtext="Est. based on logs" trend="↘ Stable" />
           </div>
 
           <section className="dashboard-grid">

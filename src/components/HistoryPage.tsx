@@ -29,28 +29,28 @@ const HistoryPage = ({ activities, onClearHistory, onDeleteActivity }: HistoryPa
 
             <div className="stats-grid" style={{ marginBottom: '2rem' }}>
                 <div className="card" style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                    <div style={{ fontSize: '1.2rem' }}>◎</div>
+                    <div style={{ fontSize: '1.2rem' }}>📊</div>
                     <div>
                         <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Total Entries</p>
                         <h2 style={{ margin: 0, fontSize: '1.5rem', color: 'var(--text-main)' }}>{activities.length}</h2>
                     </div>
                 </div>
                 <div className="card" style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                    <div style={{ fontSize: '1.2rem' }}>◉</div>
+                    <div style={{ fontSize: '1.2rem' }}>🌫️</div>
                     <div>
                         <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Total Emissions</p>
                         <h2 style={{ margin: 0, fontSize: '1.5rem', color: 'var(--text-main)' }}>{totalEmissions.toFixed(2)} kg</h2>
                     </div>
                 </div>
                 <div className="card" style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                    <div style={{ fontSize: '1.2rem' }}>◌</div>
+                    <div style={{ fontSize: '1.2rem' }}>🔌</div>
                     <div>
                         <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Auto-Tracked</p>
                         <h2 style={{ margin: 0, fontSize: '1.5rem', color: 'var(--text-main)' }}>{autoTracked}</h2>
                     </div>
                 </div>
                 <div className="card" style={{ padding: '1.5rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                    <div style={{ fontSize: '1.2rem' }}>◈</div>
+                    <div style={{ fontSize: '1.2rem' }}>✏️</div>
                     <div>
                         <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Manual Logged</p>
                         <h2 style={{ margin: 0, fontSize: '1.5rem', color: 'var(--text-main)' }}>{manualLogged}</h2>
