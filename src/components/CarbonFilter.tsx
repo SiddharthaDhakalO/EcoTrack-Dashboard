@@ -1,6 +1,7 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import './CarbonFilter.css';
 import type { Activity } from '../types';
+import { parseEcoTimestamp } from '../assets/Utility/formatters';
 
 interface FilterState {
   periodType: 'custom' | 'preset';
@@ -12,10 +13,11 @@ interface FilterState {
 
 interface CarbonFilterProps {
   activities: Activity[];
+  searchQuery?: string;
   onFilterChange?: (filtered: Activity[]) => void;
 }
 
-const CarbonFilter: React.FC<CarbonFilterProps> = ({ activities, onFilterChange }) => {
+const CarbonFilter: React.FC<CarbonFilterProps> = ({ activities, searchQuery = '', onFilterChange }) => {
   const [filter, setFilter] = useState<FilterState>({
     periodType: 'preset',
     preset: 'last30',
@@ -65,8 +67,8 @@ const CarbonFilter: React.FC<CarbonFilterProps> = ({ activities, onFilterChange 
       const endDateObj = filter.endDate ? new Date(filter.endDate) : now;
       
       result = result.filter(a => {
-        if (!a.timestamp) return false;
-        const actDate = new Date(a.timestamp);
+        const actDate = parseEcoTimestamp(a.timestamp);
+        if (!actDate) return false;
         return actDate >= startDate && actDate <= endDateObj;
       });
 
@@ -76,8 +78,8 @@ const CarbonFilter: React.FC<CarbonFilterProps> = ({ activities, onFilterChange 
     }
 
     result = result.filter(a => {
-      if (!a.timestamp) return false;
-      const actDate = new Date(a.timestamp);
+      const actDate = parseEcoTimestamp(a.timestamp);
+      if (!actDate) return false;
       return actDate >= startDate;
     });
 
@@ -86,8 +88,26 @@ const CarbonFilter: React.FC<CarbonFilterProps> = ({ activities, onFilterChange 
       result = result.filter(a => a.type === filter.activityType);
     }
 
+    const normalizedQuery = searchQuery.trim().toLowerCase();
+    if (normalizedQuery) {
+      result = result.filter((a) => {
+        const searchable = [
+          a.type,
+          a.serviceName || '',
+          a.source || '',
+          String(a.duration),
+          String(a.carbonProduced),
+        ].join(' ').toLowerCase();
+        return searchable.includes(normalizedQuery);
+      });
+    }
+
     return result;
-  }, [activities, filter]);
+  }, [activities, filter, searchQuery]);
+
+  useEffect(() => {
+    onFilterChange?.(filteredActivities);
+  }, [filteredActivities, onFilterChange]);
 
   // Calculate statistics
   const stats = useMemo(() => {
@@ -96,7 +116,7 @@ const CarbonFilter: React.FC<CarbonFilterProps> = ({ activities, onFilterChange 
     
     const days = new Set(
       filteredActivities.map(a => {
-        const date = new Date(a.timestamp || new Date());
+        const date = parseEcoTimestamp(a.timestamp) || new Date();
         return date.toISOString().split('T')[0];
       })
     ).size;

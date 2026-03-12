@@ -8,9 +8,11 @@ interface HeaderProps {
   onNavigate: (view: string) => void;
   theme: string;
   toggleTheme: () => void;
+  searchQuery: string;
+  onSearchChange: (value: string) => void;
 }
 
-const Header = ({ currentView, onNavigate, theme, toggleTheme }: HeaderProps) => {
+const Header = ({ currentView, onNavigate, theme, toggleTheme, searchQuery, onSearchChange }: HeaderProps) => {
   const { user } = useEco();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -93,7 +95,12 @@ const Header = ({ currentView, onNavigate, theme, toggleTheme }: HeaderProps) =>
 
         <div className="top-search">
           <span className="search-icon"><NavGlyph type="search" /></span>
-          <input type="text" placeholder="Type here to search..." />
+          <input
+            type="text"
+            placeholder="Search activity/service/source..."
+            value={searchQuery}
+            onChange={(e) => onSearchChange(e.target.value)}
+          />
         </div>
 
         <div className="top-actions">

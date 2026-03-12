@@ -18,6 +18,7 @@ import type { Activity } from './types';
 function App() {
   const [currentView, setCurrentView] = useState('dashboard');
   const [filteredActivities, setFilteredActivities] = useState<Activity[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
   const { activities, addActivity, clearActivities, deleteActivity, totalCarbon, user, isLoading, dailyGoal } = useEco();
 
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
@@ -128,7 +129,7 @@ function App() {
             <GoalProgress totalConsumed={totalToday} goal={dailyGoal} />
           </section>
 
-          <CarbonFilter activities={activities} onFilterChange={setFilteredActivities} />
+          <CarbonFilter activities={activities} searchQuery={searchQuery} onFilterChange={setFilteredActivities} />
 
           <div className="stats-grid">
             <StateCard icon="📝" value={activities.length} label="Activities Logged" subtext="Total entries" trend="↗ Increasing" />
@@ -174,7 +175,7 @@ function App() {
           <div className="section-header">
             <h2 className="section-title">Analytics</h2>
           </div>
-          <CarbonFilter activities={activities} onFilterChange={setFilteredActivities} />
+          <CarbonFilter activities={activities} searchQuery={searchQuery} onFilterChange={setFilteredActivities} />
           <div className="card analytics-panel">
             <EmissionsChart data={filteredActivities} />
           </div>
@@ -215,6 +216,8 @@ function App() {
         onNavigate={setCurrentView}
         theme={theme}
         toggleTheme={toggleTheme}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
       />
       <div className="content-shell">
         {renderPage()}
