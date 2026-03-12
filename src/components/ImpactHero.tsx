@@ -1,4 +1,5 @@
 import './ImpactHero.css';
+import { formatCarbon } from '../assets/Utility/formatters';
 
 interface ImpactHeroProps {
   total: number;
@@ -18,7 +19,7 @@ const ImpactHero = ({ total, period }: ImpactHeroProps) => {
         Your Carbon Footprint
       </p>
       <h1 className="hero-title">
-        {total.toFixed(2)} <span style={{ fontSize: '0.5em', textTransform: 'none' }}>kg CO₂</span>
+        {formatCarbon(total)} <span style={{ fontSize: '0.5em', textTransform: 'none' }}>CO₂</span>
       </h1>
       <p className="hero-subtitle">{period}</p>
 

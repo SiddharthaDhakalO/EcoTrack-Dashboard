@@ -1,6 +1,6 @@
 import type { Activity } from '../types';
 import './ActivityTable.css';
-import { formatDuration } from '../assets/Utility/formatters';
+import { formatDuration, formatCarbon, formatDateTime } from '../assets/Utility/formatters';
 
 interface Props {
   activities: Activity[];
@@ -8,19 +8,6 @@ interface Props {
 }
 
 const ActivityTable = ({ activities, onDelete }: Props) => {
-  const formatDateTime = (timestamp?: string | number): string => {
-    if (!timestamp) return 'Unknown';
-    const date = new Date(timestamp);
-    return date.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: true,
-    });
-  };
-
   const getActivityIcon = (type: string): string => {
     const icons: Record<string, string> = {
       'Streaming': '📺',
@@ -74,7 +61,7 @@ const ActivityTable = ({ activities, onDelete }: Props) => {
             </td>
             <td>
               <span className="emission-value">
-                {activity.carbonProduced.toFixed(3)}
+                {formatCarbon(activity.carbonProduced)}
               </span>
             </td>
             <td>

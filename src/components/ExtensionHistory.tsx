@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import type { Activity } from '../types';
 import { calculateCarbon } from '../assets/Utility/carbonFngine';
 import './ActivityTable.css';
+import { formatCarbon, parseEcoTimestamp } from '../assets/Utility/formatters';
 
 declare const chrome: any;
 
@@ -151,7 +152,7 @@ const ExtensionHistory = () => {
                     <div>
                         <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>Total Emissions</p>
                         <h2 style={{ margin: 0, fontSize: '1.5rem', color: 'var(--text-main)' }}>
-                            {extensionActivities.reduce((sum, a) => sum + a.carbonProduced, 0).toFixed(3)} kg
+                            {formatCarbon(extensionActivities.reduce((sum, a) => sum + a.carbonProduced, 0))}
                         </h2>
                     </div>
                 </div>
@@ -199,11 +200,11 @@ const ExtensionHistory = () => {
                                     </td>
                                     <td>{activity.type}</td>
                                     <td style={{ fontSize: '0.9em', color: 'var(--text-secondary)' }}>
-                                        {activity.timestamp ? new Date(activity.timestamp).toLocaleString() : 'N/A'}
+                                        {activity.timestamp ? (parseEcoTimestamp(activity.timestamp)?.toLocaleString() || 'N/A') : 'N/A'}
                                     </td>
                                     <td>
                                         <span className="emission-value">
-                                            {activity.carbonProduced.toFixed(3)}
+                                            {formatCarbon(activity.carbonProduced)}
                                         </span>
                                     </td>
                                 </tr>

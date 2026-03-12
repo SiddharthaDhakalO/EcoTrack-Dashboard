@@ -23,8 +23,6 @@ const GoalSettings: React.FC<GoalSettingsProps> = ({ onGoalUpdate }) => {
   };
 
   const currentBudgets = calculateBudgets(dailyGoal);
-  const budgets = calculateBudgets(parseFloat(goalValue) || 0);
-
   const handleSave = async () => {
     const newGoal = parseFloat(goalValue);
 

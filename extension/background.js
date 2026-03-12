@@ -9,11 +9,11 @@ const TRACKED_SERVICES = [
 
 // Carbon emission rates (kg CO2e per minute) - must match frontend carbonEngine
 const CARBON_RATES = {
-  'Streaming': 0.0036,
-  'Music': 0.0002,
-  'Email': 0.0001,
-  'Communication': 0.0003,
-  'Browsing': 0.0002
+  'Streaming': 0.013,
+  'Music': 0.002,
+  'Email': 0.001,
+  'Communication': 0.0012,
+  'Browsing': 0.002
 };
 
 // ========== PERSISTENT STATE (survives service worker restarts) ==========
