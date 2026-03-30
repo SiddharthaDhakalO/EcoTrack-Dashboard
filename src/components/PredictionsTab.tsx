@@ -80,19 +80,39 @@ const PredictionsTab = ({ userId, historicalData }: PredictionsTabProps) => {
         fetchForecast();
     }, [userId, historicalData]);
 
+    // const combinedData: ChartDataPoint[] = [
+    //     ...historicalData.map((d) => ({
+    //         date: new Date(d.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+    //         actual: d.actual,
+    //         predicted: null,
+    //         lowerBoundary: null,
+    //         upperBoundary: null
+    //     })),
+    //     ...(forecastData.length > 0 ? [{
+    //         ...forecastData[0],
+    //         actual: historicalData[historicalData.length - 1]?.actual,
+    //     }, ...forecastData.slice(1)] : [])
+    // ];
+
     const combinedData: ChartDataPoint[] = [
-        ...historicalData.map((d) => ({
-            date: new Date(d.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-            actual: d.actual,
-            predicted: null,
-            lowerBoundary: null,
-            upperBoundary: null
-        })),
-        ...(forecastData.length > 0 ? [{
-            ...forecastData[0],
-            actual: historicalData[historicalData.length - 1]?.actual,
-        }, ...forecastData.slice(1)] : [])
-    ];
+    ...historicalData.map((d) => ({
+        date: new Date(d.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+        timestamp: new Date(d.date).getTime(), // Add a timestamp for sorting
+        actual: d.actual,
+        predicted: null,
+        lowerBoundary: null,
+        upperBoundary: null
+    })),
+    ...(forecastData.length > 0 ? [{
+        ...forecastData[0],
+        timestamp: new Date(historicalData[historicalData.length - 1].date).getTime(),
+        actual: historicalData[historicalData.length - 1]?.actual,
+    }, ...forecastData.slice(1).map((f, i) => ({
+        ...f,
+        // Calculate timestamp for forecast days
+        timestamp: new Date(historicalData[historicalData.length - 1].date).getTime() + (86400000 * (i + 1))
+    }))] : [])
+].sort((a, b) => a.timestamp - b.timestamp); // Ensure chronological order
 
     if (isLoading) return <div className="card" style={{ padding: '2rem', textAlign: 'center' }}>🧠 AI is calculating your SSA forecast...</div>;
 

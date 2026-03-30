@@ -1,7 +1,7 @@
 const TRACKED_SERVICES = [
   { name: 'YouTube', match: 'youtube.com', type: 'Streaming' },
   { name: 'Netflix', match: 'netflix.com', type: 'Streaming' },
-  { name: 'Spotify', match: 'spotify.com', type: 'Music' },
+  { name: 'Spotify', match: 'open.spotify.com', type: 'Music' },
   { name: 'Gmail', match: 'mail.google.com', type: 'Email' },
   { name: 'WhatsApp', match: 'web.whatsapp.com', type: 'Communication' },
   { name: 'Google Search', match: 'google.com/search', type: 'Browsing' }

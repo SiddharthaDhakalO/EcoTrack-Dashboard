@@ -1,7 +1,16 @@
-using EcoTrack.Api.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace EcoTrack.Api.Services
 {
+    public class Recommendation
+    {
+        public string Title { get; set; } = string.Empty;
+        public string Message { get; set; } = string.Empty;
+        public string Severity { get; set; } = "success"; // "success", "warning", or "critical"
+    }
+
     public class RecommendationService
     {
         public Recommendation GetRecommendation(float[] forecast, List<float> history)
@@ -21,7 +30,8 @@ namespace EcoTrack.Api.Services
             float maxForecast = forecast.Max();
             int peakDayIndex = Array.IndexOf(forecast, maxForecast);
 
-            if (avgForecast > avgHistory * 1.25f)
+            // Logic 1: Detecting a significant upward trend
+            if (avgForecast > avgHistory * 1.25)
             {
                 return new Recommendation
                 {
@@ -31,7 +41,8 @@ namespace EcoTrack.Api.Services
                 };
             }
 
-            if (maxForecast > avgHistory * 1.5f)
+            // Logic 2: Identifying a specific peak day in the next 7 days
+            if (maxForecast > avgHistory * 1.5)
             {
                 string peakDayName = DateTime.Now.AddDays(peakDayIndex + 1).DayOfWeek.ToString();
                 return new Recommendation
@@ -42,6 +53,7 @@ namespace EcoTrack.Api.Services
                 };
             }
 
+            // Logic 3: Positive reinforcement (Stability)
             if (avgForecast <= avgHistory)
             {
                 return new Recommendation
@@ -52,6 +64,7 @@ namespace EcoTrack.Api.Services
                 };
             }
 
+            // Default fallback
             return new Recommendation
             {
                 Title = "EcoTrack Insight",
