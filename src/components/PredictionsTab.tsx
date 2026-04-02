@@ -50,7 +50,7 @@ const PredictionsTab = ({ userId, historicalData }: PredictionsTabProps) => {
             setError(null);
 
             try {
-                const response = await apiClient.get<ForecastResponse>(`/api/predictions/forecast/${userId}`);
+                const response = await apiClient.get<ForecastResponse>(`/predictions/forecast/${userId}`);
                 const { forecast, recommendation } = response.data;
                 const lastDate = new Date(historicalData[historicalData.length - 1].date);
 
@@ -80,21 +80,41 @@ const PredictionsTab = ({ userId, historicalData }: PredictionsTabProps) => {
         fetchForecast();
     }, [userId, historicalData]);
 
-    const combinedData: ChartDataPoint[] = [
-        ...historicalData.map((d) => ({
-            date: new Date(d.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-            actual: d.actual,
-            predicted: null,
-            lowerBoundary: null,
-            upperBoundary: null
-        })),
-        ...(forecastData.length > 0 ? [{
-            ...forecastData[0],
-            actual: historicalData[historicalData.length - 1]?.actual,
-        }, ...forecastData.slice(1)] : [])
-    ];
+   const combinedData: ChartDataPoint[] = [
+    // 1. Process Historical Data
+    ...historicalData.map((d) => ({
+        date: d.date,
+        timestamp: new Date(d.date).getTime(), // Used for sorting
+        displayDate: new Date(d.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+        actual: d.actual,
+        predicted: null,
+        lowerBoundary: null,
+        upperBoundary: null
+    })),
+    // 2. Process Forecast Data
+    ...(forecastData.length > 0 ? [{
+        ...forecastData[0],
+        timestamp: new Date(historicalData[historicalData.length - 1].date).getTime(),
+        displayDate: new Date(historicalData[historicalData.length - 1].date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+        actual: historicalData[historicalData.length - 1]?.actual,
+    }, ...forecastData.slice(1).map((f, i) => {
+        const lastHistoryDate = new Date(historicalData[historicalData.length - 1].date);
+        const forecastDate = new Date(lastHistoryDate);
+        forecastDate.setDate(lastHistoryDate.getDate() + (i + 1));
+        
+        return {
+            ...f,
+            timestamp: forecastDate.getTime(),
+            displayDate: forecastDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+        };
+    })] : [])
+]
+// 3. THE MAGIC FIX: Sort everything by time so the line is smooth
+.sort((a, b) => a.timestamp - b.timestamp);
 
     if (isLoading) return <div className="card" style={{ padding: '2rem', textAlign: 'center' }}>🧠 AI is calculating your SSA forecast...</div>;
+
+    if (error) return <div className="card" style={{ padding: '2rem', textAlign: 'center', backgroundColor: '#fff5f5', color: '#dc2626' }}>⚠️ {error}</div>;
 
     return (
         <div className="predictions-wrapper" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
@@ -106,10 +126,11 @@ const PredictionsTab = ({ userId, historicalData }: PredictionsTabProps) => {
                     borderRadius: '8px',
                     borderLeft: '5px solid',
                     backgroundColor: recommendation.severity === 'critical' ? '#fff5f5' : recommendation.severity === 'warning' ? '#fffbeb' : '#f0fdf4',
-                    borderColor: recommendation.severity === 'critical' ? '#f87171' : recommendation.severity === 'warning' ? '#fbbf24' : '#4ade80'
+                    borderColor: recommendation.severity === 'critical' ? '#f87171' : recommendation.severity === 'warning' ? '#fbbf24' : '#4ade80',
+                    color: recommendation.severity === 'critical' ? '#7f1d1d' : recommendation.severity === 'warning' ? '#78350f' : '#15803d'
                 }}>
-                    <h3 style={{ margin: 0, fontSize: '0.9rem', fontWeight: 'bold' }}>💡 AI Insight: {recommendation.title}</h3>
-                    <p style={{ margin: '0.4rem 0 0', fontSize: '0.85rem', color: '#444' }}>{recommendation.message}</p>
+                    <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 'bold' }}>💡 AI Insight: {recommendation.title}</h3>
+                    <p style={{ margin: '0.4rem 0 0', fontSize: '0.85rem' }}>{recommendation.message}</p>
                 </div>
             )}
 
@@ -122,16 +143,29 @@ const PredictionsTab = ({ userId, historicalData }: PredictionsTabProps) => {
                             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eee" />
                             <XAxis dataKey="date" tick={{ fontSize: 12 }} />
                             <YAxis tick={{ fontSize: 12 }} />
-                            <Tooltip />
+                            <Tooltip 
+                                contentStyle={{ backgroundColor: '#f9fafb', border: '1px solid #e5e7eb' }}
+                                formatter={(value: any) => value !== null ? value.toFixed(2) : 'N/A'}
+                            />
                             <Legend />
 
-                            {/* 4. Shaded Confidence Interval Area */}
-                            <Area
+                            {/* 4. Shaded Confidence Interval - Lower Bound */}
+                            <Line
                                 type="monotone"
-                                dataKey={(data) => [data.lowerBoundary, data.upperBoundary]}
-                                stroke="none"
+                                dataKey="lowerBoundary"
+                                stroke="transparent"
+                                strokeWidth={0}
+                                name="Lower Bound"
+                            />
+
+                            {/* 5. Upper Bound for Area Fill */}
+                            <Line
+                                type="monotone"
+                                dataKey="upperBoundary"
+                                stroke="transparent"
+                                strokeWidth={0}
                                 fill="#f59e0b"
-                                fillOpacity={0.1}
+                                fillOpacity={0.15}
                                 name="95% Confidence Range"
                             />
 

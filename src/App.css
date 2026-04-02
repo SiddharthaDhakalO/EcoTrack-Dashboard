@@ -163,3 +163,20 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Card Container */
+.recommendation-card {
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.recommendation-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* Severity-based Icons (Optional: Add via Lucide or FontAwesome) */
+.severity-critical { border-left-width: 6px !important; }
+.severity-warning { border-left-width: 6px !important; }
+.severity-success { border-left-width: 6px !important; }
