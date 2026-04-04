@@ -34,6 +34,30 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         return saved ? parseFloat(saved) : 0.5;
     });
 
+    const sendLoginHandshake = (userId: string, email: string, token: string) => {
+        const payload = {
+            source: 'ecotrack-dashboard',
+            type: 'USER_LOGIN',
+            data: { userId, email, token }
+        };
+
+        if (typeof chrome !== 'undefined' && chrome.runtime) {
+            try {
+                chrome.runtime.sendMessage(payload, () => {
+                    if (chrome.runtime.lastError) {
+                        console.log('Extension not available (extension may not be loaded)', chrome.runtime.lastError);
+                    } else {
+                        console.log('✅ Extension notified of login');
+                    }
+                });
+            } catch (extError) {
+                console.log('Extension messaging not available:', extError);
+            }
+        }
+
+        window.postMessage(payload, '*');
+    };
+
     const normalizeActivities = (items: Activity[]): Activity[] => {
         return items.map((activity) => {
             if (activity.duration > 0 && (!activity.carbonProduced || activity.carbonProduced <= 0)) {
@@ -56,8 +80,14 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     useEffect(() => {
         const savedUserId = localStorage.getItem('eco_user_id');
         const savedUserEmail = localStorage.getItem('eco_user_email');
+        const savedUserToken = localStorage.getItem('eco_user_token');
+
         if (savedUserId && savedUserEmail) {
             setUser({ id: savedUserId, email: savedUserEmail });
+
+            if (savedUserToken) {
+                sendLoginHandshake(savedUserId, savedUserEmail, savedUserToken);
+            }
         }
     }, []);
 
@@ -71,41 +101,7 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             const loggedInUser = { id: response.userId, email: response.email };
 
             setUser(loggedInUser);
-
-            // Step B: Authentication Handshake - Send credentials and JWT token to extension
-            // Use chrome.runtime.sendMessage for extension communication if available
-            if (typeof chrome !== 'undefined' && chrome.runtime) {
-                try {
-                    chrome.runtime.sendMessage({
-                        source: 'ecotrack-dashboard',
-                        type: 'USER_LOGIN',
-                        data: {
-                            userId: response.userId,
-                            email: response.email,
-                            token: response.token  // JWT token for API authentication
-                        }
-                    }, (response: any) => {
-                        if (chrome.runtime.lastError) {
-                            console.log('Extension not available (extension may not be loaded)', chrome.runtime.lastError);
-                        } else {
-                            console.log('✅ Extension notified of login:', response);
-                        }
-                    });
-                } catch (extError) {
-                    console.log('Extension messaging not available:', extError);
-                }
-            }
-
-            // Fallback: Also send via postMessage for content script relay
-            window.postMessage({
-                source: 'ecotrack-dashboard',
-                type: 'USER_LOGIN',
-                data: {
-                    userId: response.userId,
-                    email: response.email,
-                    token: response.token
-                }
-            }, '*');
+            sendLoginHandshake(response.userId, response.email, response.token);
 
             localStorage.setItem('eco_user_id', response.userId);
             localStorage.setItem('eco_user_email', response.email);
@@ -196,15 +192,20 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     useEffect(() => {
         const syncExtensionData = async () => {
             if (typeof chrome !== 'undefined' && chrome.storage) {
-                chrome.storage.local.get(['ext-activities'], async (result: any) => {
+                chrome.storage.local.get(['ext-activities', 'ext-pending-activities'], async (result: any) => {
+                    // Get both local activities and pending buffered activities
                     const extData = result['ext-activities'] || [];
+                    const pendingData = result['ext-pending-activities'] || [];
+                    
+                    // Combine both sources
+                    const allExtActivities = [...extData, ...pendingData];
 
-                    if (extData.length > 0) {
-                        console.log(`📊 Found ${extData.length} activities in extension storage`);
+                    if (allExtActivities.length > 0) {
+                        console.log(`📊 Found ${allExtActivities.length} activities (${extData.length} local + ${pendingData.length} pending)`);
 
                         try {
                             // Save each extension activity to API
-                            for (const ex of extData) {
+                            for (const ex of allExtActivities) {
                                const duration = ex.duration ?? 1;
                                 const activity = {
                                     userId: USER_ID,
@@ -212,7 +213,8 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                                     duration,
                                     carbonProduced: ex.carbonProduced ?? calculateCarbon(ex.type, duration),
                                     timestamp: ex.timestamp || new Date().toISOString(),
-                                    serviceName: ex.serviceName
+                                    serviceName: ex.serviceName,
+                                    source: 'extension' as const
                                 };
                                 await activityApi.saveActivity(activity);
                                 console.log('✅ Synced extension activity to API:', activity);
@@ -222,13 +224,16 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                             const updatedList = await activityApi.getActivities(USER_ID);
                             setActivities(normalizeActivities(updatedList));
 
-                            // Clear extension storage after successful sync
-                            chrome.storage.local.set({ 'ext-activities': [] });
+                            // Clear both storage locations after successful sync
+                            chrome.storage.local.set({ 
+                                'ext-activities': [],
+                                'ext-pending-activities': []
+                            });
                             console.log('✅ Extension storage cleared after sync');
                         } catch (error) {
                             console.error('❌ Failed to sync extension data to API:', error);
                             // Fallback: merge locally
-                            const convertedData: Activity[] = extData.map((ex: any) => {
+                            const convertedData: Activity[] = allExtActivities.map((ex: any) => {
                                 const duration = ex.duration ?? 1;
                                 return {
                                     id: ex.id || Date.now() + Math.random(),
@@ -243,7 +248,10 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
                             setActivities(prev => {
                                 const combined = [...prev, ...convertedData];
-                                chrome.storage.local.set({ 'ext-activities': [] });
+                                chrome.storage.local.set({ 
+                                    'ext-activities': [],
+                                    'ext-pending-activities': []
+                                });
                                 return combined;
                             });
                         }
