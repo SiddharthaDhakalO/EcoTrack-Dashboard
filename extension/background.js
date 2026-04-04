@@ -70,14 +70,17 @@ async function bufferActivity(activity) {
 async function storeActivity(activity) {
     // Always buffer the activity (Step A)
     await bufferActivity(activity);
-    
-    // If user is logged in, also store for real-time broadcast
+
+    // Always keep a local copy for popup/dashboard visibility.
+    const result = await chrome.storage.local.get(['ext-activities']);
+    const existing = result['ext-activities'] || [];
+    existing.push({ ...activity, synced: Boolean(activity.userId) });
+    await chrome.storage.local.set({ 'ext-activities': existing });
+
     if (activity.userId) {
-        const result = await chrome.storage.local.get(['ext-activities']);
-        const existing = result['ext-activities'] || [];
-        existing.push(activity);
-        await chrome.storage.local.set({ 'ext-activities': existing });
-        console.log(`💾 Stored for real-time (${existing.length} real-time pending)`);
+        console.log(`💾 Stored for real-time sync (${existing.length} local activities)`);
+    } else {
+        console.log(`💾 Stored locally while logged out (${existing.length} local activities)`);
     }
 }
 
@@ -152,45 +155,47 @@ async function getActiveUserId() {
 // End current tracking session and log the activity
 async function endSession() {
     const userId = await getActiveUserId();
+    const state = await getSessionState();
 
-    if (!userId) {
-        console.warn("⚠️ No user logged in. Tracking paused.");
+    if (!state.startTime || !state.currentService) {
         await clearSessionState();
         return;
     }
 
-    const state = await getSessionState();
+    const endTime = Date.now();
+    const durationMinutes = (endTime - state.startTime) / 1000 / 60;
 
-    if (state.startTime && state.currentService) {
-        const endTime = Date.now();
-        const durationMinutes = (endTime - state.startTime) / 1000 / 60;
+    console.log(`⏱️ Raw duration for ${state.currentService.name}: ${durationMinutes.toFixed(4)} minutes`);
 
-        console.log(`⏱️ Raw duration for ${state.currentService.name}: ${durationMinutes.toFixed(4)} minutes`);
+    if (durationMinutes >= 0.05) { // Log if spent more than 3 seconds
+        const duration = parseFloat(durationMinutes.toFixed(2));
+        const carbonProduced = calculateCarbon(state.currentService.type, duration);
 
-        if (durationMinutes >= 0.05) { // Log if spent more than 3 seconds
-            const duration = parseFloat(durationMinutes.toFixed(2));
-            const carbonProduced = calculateCarbon(state.currentService.type, duration);
+        const finalActivity = {
+            userId: userId || null,
+            type: state.currentService.type,
+            serviceName: state.currentService.name,
+            duration: duration,
+            carbonProduced: carbonProduced,
+            timestamp: new Date().toISOString(),
+            source: 'extension'
+        };
 
-            const finalActivity = {
-                userId: userId,
-                type: state.currentService.type,
-                serviceName: state.currentService.name,
-                duration: duration,
-                carbonProduced: carbonProduced,
-                timestamp: new Date().toISOString(),
-                source: 'extension'
-            };
-
-            console.log(`✅ Logged: ${state.currentService.name} | ${duration}m | ${carbonProduced} kg CO₂e`);
-
-            // 1. Store in chrome.storage (persists even if dashboard is closed)
-            await storeActivity(finalActivity);
-
-            // 2. Broadcast to dashboard for real-time updates
-            broadcastToDashboard(finalActivity);
+        if (userId) {
+            console.log(`✅ Logged for user ${userId}: ${state.currentService.name} | ${duration}m | ${carbonProduced} kg CO₂e`);
         } else {
-            console.log(`⏭️ Skipping ${state.currentService.name} - too short (${durationMinutes.toFixed(4)}m)`);
+            console.warn(`⚠️ Logged activity while logged out: ${state.currentService.name} | ${duration}m | ${carbonProduced} kg CO₂e`);
         }
+
+        // 1. Store in chrome.storage (persists even if dashboard is closed)
+        await storeActivity(finalActivity);
+
+        // 2. Broadcast to dashboard for real-time updates only if user is logged in
+        if (userId) {
+            broadcastToDashboard(finalActivity);
+        }
+    } else {
+        console.log(`⏭️ Skipping ${state.currentService.name} - too short (${durationMinutes.toFixed(4)}m)`);
     }
 
     await clearSessionState();
