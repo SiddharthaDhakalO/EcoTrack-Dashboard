@@ -13,6 +13,19 @@ export const apiClient = axios.create({
         'Content-Type': 'application/json'
     }
 });
+
+// Add JWT token to requests if available
+apiClient.interceptors.request.use(
+    (config) => {
+        const token = localStorage.getItem('eco_user_token');
+        if (token) {
+            config.headers.Authorization = `Bearer ${token}`;
+        }
+        return config;
+    },
+    (error) => Promise.reject(error)
+);
+
 // const apiClient = axios.create({
 //   baseURL: API_BASE_URL,
 //   headers: {
@@ -42,6 +55,12 @@ export const activityApi = {
   // POST a new activity to SQL Server
   saveActivity: async (activity: Omit<Activity, 'id'>) => {
     const response = await apiClient.post('/activities', activity);
+    return response.data;
+  },
+
+  // POST bulk activities from extension (Step C: Silent Sync)
+  saveBulkActivities: async (activities: Activity[]) => {
+    const response = await apiClient.post('/activities/bulk', { activities });
     return response.data;
   },
 

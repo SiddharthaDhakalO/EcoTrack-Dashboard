@@ -53,13 +53,32 @@ function calculateCarbon(type, durationMinutes) {
     return parseFloat((rate * durationMinutes).toFixed(6));
 }
 
-// Store completed activity in chrome.storage for dashboard to pick up
+// Step A: Buffer activity locally even without userId (waiting room for unsigned data)
+async function bufferActivity(activity) {
+    const result = await chrome.storage.local.get(['ext-pending-activities']);
+    const buffered = result['ext-pending-activities'] || [];
+    const timestampedActivity = {
+        ...activity,
+        bufferedAt: Date.now()  // Track when it was buffered locally
+    };
+    buffered.push(timestampedActivity);
+    await chrome.storage.local.set({ 'ext-pending-activities': buffered });
+    console.log(`⏳ Buffered activity (${buffered.length} pending). User ID: ${activity.userId || 'none'}`);
+}
+
+// Store completed activity in chrome.storage for immediate dashboard updates
 async function storeActivity(activity) {
-    const result = await chrome.storage.local.get(['ext-activities']);
-    const existing = result['ext-activities'] || [];
-    existing.push(activity);
-    await chrome.storage.local.set({ 'ext-activities': existing });
-    console.log(`💾 Stored in chrome.storage (${existing.length} total pending)`);
+    // Always buffer the activity (Step A)
+    await bufferActivity(activity);
+    
+    // If user is logged in, also store for real-time broadcast
+    if (activity.userId) {
+        const result = await chrome.storage.local.get(['ext-activities']);
+        const existing = result['ext-activities'] || [];
+        existing.push(activity);
+        await chrome.storage.local.set({ 'ext-activities': existing });
+        console.log(`💾 Stored for real-time (${existing.length} real-time pending)`);
+    }
 }
 
 // Broadcast activity to dashboard tabs for real-time updates
@@ -74,6 +93,53 @@ function broadcastToDashboard(activity) {
             }
         });
     });
+}
+
+// Step C: Silent Sync - flush buffered activities to API when user is identified
+async function syncBufferedActivities(userId, token) {
+    const result = await chrome.storage.local.get(['ext-pending-activities']);
+    const buffered = result['ext-pending-activities'] || [];
+
+    if (buffered.length === 0) {
+        console.log("✅ Buffer is empty - nothing to sync");
+        return;
+    }
+
+    console.log(`🔄 Syncing ${buffered.length} buffered activities to API...`);
+
+    try {
+        // Assign userId to all buffered activities that don't have one
+        const activitiesToSync = buffered.map(activity => ({
+            ...activity,
+            userId: activity.userId || userId,
+            // Remove the local buffering timestamp before sending to API
+            bufferedAt: undefined
+        }));
+
+        // POST to the C# API
+        const response = await fetch('http://localhost:5046/api/activities/bulk', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({ activities: activitiesToSync })
+        });
+
+        if (!response.ok) {
+            throw new Error(`API responded with status ${response.status}: ${response.statusText}`);
+        }
+
+        const data = await response.json();
+        console.log(`✅ Successfully synced ${buffered.length} activities. API response:`, data);
+
+        // Clear the buffer after successful sync
+        await chrome.storage.local.set({ 'ext-pending-activities': [] });
+        console.log("🧹 Buffer cleared successfully");
+    } catch (error) {
+        console.error("❌ Sync failed:", error.message);
+        console.log("⚠️ Will retry on next login or manual trigger");
+    }
 }
 
 // ========== SESSION MANAGEMENT ==========
@@ -144,13 +210,25 @@ async function startSession(url, tabId) {
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.source === 'ecotrack-dashboard') {
         if (message.type === 'USER_LOGIN') {
-            chrome.storage.local.set({ "current_eco_user": message.data }, () => {
-                console.log("✅ User logged in (synced to extension):", message.data.email);
+            // Step B: Authentication Handshake
+            const { userId, token, email } = message.data;
+            chrome.storage.local.set({ 
+                "current_eco_user": { id: userId, email, token } 
+            }, () => {
+                console.log("✅ User logged in (synced to extension):", email);
+                // Step C: Trigger silent sync of buffered activities
+                syncBufferedActivities(userId, token);
             });
         } else if (message.type === 'USER_LOGOUT') {
             chrome.storage.local.remove("current_eco_user", () => {
                 console.log("✅ User logged out (cleared from extension)");
+                // Note: Buffered activities remain in storage for next login
             });
+        } else if (message.type === 'MANUAL_SYNC') {
+            // Allow dashboard to trigger sync manually if needed
+            const { userId, token } = message.data;
+            console.log("🔔 Manual sync requested from dashboard");
+            syncBufferedActivities(userId, token);
         }
     }
     return true;
@@ -190,12 +268,28 @@ chrome.tabs.onRemoved.addListener(async (tabId) => {
 
 // 4. Keep-alive alarm to prevent service worker from sleeping during active tracking
 chrome.alarms.create('keepAlive', { periodInMinutes: 0.5 });
+chrome.alarms.create('periodicSync', { periodInMinutes: 5 }); // Sync buffered activities every 5 minutes
+
 chrome.alarms.onAlarm.addListener((alarm) => {
     if (alarm.name === 'keepAlive') {
         getSessionState().then(state => {
             if (state.startTime && state.currentService) {
                 const elapsed = ((Date.now() - state.startTime) / 1000 / 60).toFixed(1);
                 console.log(`🔄 Still tracking: ${state.currentService.name} (${elapsed}m elapsed)`);
+            }
+        });
+    } else if (alarm.name === 'periodicSync') {
+        // Periodically attempt to sync if user is logged in
+        chrome.storage.local.get(['current_eco_user'], (result) => {
+            if (result.current_eco_user) {
+                const { id: userId, token } = result.current_eco_user;
+                chrome.storage.local.get(['ext-pending-activities'], (storageResult) => {
+                    const buffered = storageResult['ext-pending-activities'] || [];
+                    if (buffered.length > 0) {
+                        console.log(`🔄 Periodic sync triggered (${buffered.length} pending activities)`);
+                        syncBufferedActivities(userId, token);
+                    }
+                });
             }
         });
     }
