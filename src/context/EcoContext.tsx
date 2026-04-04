@@ -72,16 +72,44 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
             setUser(loggedInUser);
 
-            // Sync with extension via postMessage (content script relays to chrome.storage)
-            // chrome.storage is NOT available in web page context, so we use postMessage
+            // Step B: Authentication Handshake - Send credentials and JWT token to extension
+            // Use chrome.runtime.sendMessage for extension communication if available
+            if (typeof chrome !== 'undefined' && chrome.runtime) {
+                try {
+                    chrome.runtime.sendMessage({
+                        source: 'ecotrack-dashboard',
+                        type: 'USER_LOGIN',
+                        data: {
+                            userId: response.userId,
+                            email: response.email,
+                            token: response.token  // JWT token for API authentication
+                        }
+                    }, (response: any) => {
+                        if (chrome.runtime.lastError) {
+                            console.log('Extension not available (extension may not be loaded)', chrome.runtime.lastError);
+                        } else {
+                            console.log('✅ Extension notified of login:', response);
+                        }
+                    });
+                } catch (extError) {
+                    console.log('Extension messaging not available:', extError);
+                }
+            }
+
+            // Fallback: Also send via postMessage for content script relay
             window.postMessage({
                 source: 'ecotrack-dashboard',
                 type: 'USER_LOGIN',
-                data: loggedInUser
+                data: {
+                    userId: response.userId,
+                    email: response.email,
+                    token: response.token
+                }
             }, '*');
 
             localStorage.setItem('eco_user_id', response.userId);
             localStorage.setItem('eco_user_email', response.email);
+            localStorage.setItem('eco_user_token', response.token);
         } catch (error) {
             console.error('Login failed:', error);
             throw error;
@@ -103,6 +131,24 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setUser(null);
 
         // Notify extension that user logged out
+        if (typeof chrome !== 'undefined' && chrome.runtime) {
+            try {
+                chrome.runtime.sendMessage({
+                    source: 'ecotrack-dashboard',
+                    type: 'USER_LOGOUT'
+                }, (response: any) => {
+                    if (chrome.runtime.lastError) {
+                        console.log('Extension not available for logout notification');
+                    } else {
+                        console.log('✅ Extension notified of logout');
+                    }
+                });
+            } catch (extError) {
+                console.log('Extension messaging not available for logout');
+            }
+        }
+
+        // Fallback: Also send via postMessage
         window.postMessage({
             source: 'ecotrack-dashboard',
             type: 'USER_LOGOUT'
@@ -110,6 +156,7 @@ export const EcoProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
         localStorage.removeItem('eco_user_id');
         localStorage.removeItem('eco_user_email');
+        localStorage.removeItem('eco_user_token');
         setActivities([]);
     };
 
