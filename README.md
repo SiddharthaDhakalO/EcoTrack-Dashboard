@@ -1,6 +1,6 @@
-# 🍃 EcoTrack-Dashboard
+# 🍃 EcoTrack Dashboard
 
-> A modern, feature-rich React application for tracking and visualizing your digital carbon footprint. Monitor your online activities, understand their environmental impact, and make informed decisions to reduce your digital CO₂ emissions.
+A polished React + TypeScript dashboard for tracking, analyzing, and reducing your digital carbon footprint. EcoTrack unites manual logging, extension tracking, authenticated user profiles, backend sync, and predictive analytics in a refined experience.
 
 ![React](https://img.shields.io/badge/React-19.2.0-61DAFB?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9.3-3178C6?logo=typescript&logoColor=white)
@@ -13,18 +13,14 @@
 
 - [Overview](#-overview)
 - [Features](#-features)
-- [Live Demo](#-live-demo)
 - [Tech Stack](#-tech-stack)
 - [Project Structure](#-project-structure)
 - [Getting Started](#-getting-started)
 - [Usage Guide](#-usage-guide)
 - [Carbon Calculation Engine](#-carbon-calculation-engine)
-- [Components Documentation](#-components-documentation)
-- [State Management](#-state-management)
-- [Styling & Theming](#-styling--theming)
+- [Architecture](#-architecture)
+- [API & Sync](#-api--sync)
 - [Build & Deployment](#-build--deployment)
-- [Development Workflow](#-development-workflow)
-- [API Integration (Future)](#-api-integration-future)
 - [Contributing](#-contributing)
 - [Roadmap](#-roadmap)
 - [License](#-license)
@@ -44,216 +40,64 @@ This application:
 
 ### Why Digital Carbon Tracking Matters
 
-Digital technologies account for approximately **4% of global greenhouse gas emissions**, comparable to the aviation industry. With increasing internet usage, this percentage is expected to double by 2025. EcoTrack helps you:
+Digital technologies account for a growing share of global greenhouse gas emissions. EcoTrack makes online carbon impact visible, contextualizes it with familiar equivalents, and empowers users to reduce wasteful digital behavior.
 
-- Understand your digital footprint
-- Identify high-impact activities
-- Track improvements over time
-- Make data-driven decisions to reduce emissions
+- Understand your personal digital footprint
+- Identify the highest-impact activities
+- Track your progress over time
+- Improve decisions with data-driven insights
 
 ---
 
 ## ✨ Features
 
-### 🎯 Core Features
+### 🎯 Core Application Capabilities
 
-#### 1. **Activity Logging (CRUD Operations)**
-- **Create**: Log new activities with type selection and duration input
-- **Read**: View activities in multiple formats (table, chart, history)
-- **Update**: *Immutable design - activities are permanent records*
-- **Delete**: Clear entire activity history with confirmation
-
-**Supported Activity Types:**
-- 📺 **Streaming** (Netflix, YouTube, etc.)
-- 📞 **Video Calls** (Zoom, Teams, Meet)
-- 📧 **Email** (Sending/Reading)
-- 🌐 **Browsing** (Web surfing)
-
-#### 2. **Carbon Calculation Engine**
-Scientifically-grounded carbon emissions calculator:
-- Real-time CO₂ computation based on activity type and duration
-- Industry-standard conversion rates (0.06 kg CO₂/GB data transfer)
-- Activity-specific algorithms accounting for data intensity
-- Precise calculations down to gram-level accuracy
-
-#### 3. **Dashboard Analytics**
-Comprehensive statistics at a glance:
-- **Total Carbon Impact**: Lifetime emissions in kg CO₂
-- **Activities Logged**: Total number of tracked entries
-- **Highest Impact**: Activity type producing most carbon
-- **Daily Average**: Estimated daily carbon production
-- **Most Frequent**: Your most common digital activity
-
-#### 4. **Interactive Visualizations**
-- **Pie Chart**: Emissions breakdown by activity type
-- **Donut Style**: Modern design with color-coded segments
-- **Interactive Tooltips**: Hover for detailed information
-- **Responsive Charts**: Adapts to screen size
-- **Legend Display**: Clear category identification
-
-#### 5. **Real-World Impact Translation**
-Understand your footprint through tangible equivalents:
-- **🚗 Kilometers Driven**: Carbon = distance in average car (5 km per kg CO₂)
-- **📱 Phones Charged**: Carbon = smartphone charges (120 charges per kg CO₂)
-
-#### 6. **Time Range Filtering**
-Analyze your impact over different periods:
-- Last 7 days
-- Last 30 days
-- Last 6 months
-- Last 12 months
-
-#### 7. **Activity History**
-Complete historical view with:
-- All logged activities in chronological order
-- Total entries count
-- Total emissions summary
-- Clear history functionality
-- Persistent storage using localStorage
-
-#### 8. **Light/Dark Theme**
-- Toggle between light and dark modes
-- Theme preference persists across sessions
-- Smooth transitions with CSS animations
-- Optimized for readability in both modes
-
-#### 9. **Responsive Design**
-- Mobile-first approach
-- Tablet and desktop optimized
-- Flexible grid layouts
-- Touch-friendly interface
-
----
-
-## 🎬 Live Demo
-
-*This section will contain deployment link once deployed to Vercel/Netlify*
-
-**Local Demo:**
-```bash
-npm run dev
-# Open http://localhost:5173
-```
+- **Authenticated experience**: Login / registration with backend token support
+- **Manual activity logging**: Track streaming, calls, email, browsing, and more
+- **Auto-tracked entries**: Sync extension-collected activity into your dashboard
+- **Realtime carbon estimates**: Emissions are calculated instantly per entry
+- **Dashboard analytics**: Monthly totals, scope breakdowns, goal progress, and top contributors
+- **History search**: Find past activities, delete entries, and clear logs safely
+- **Goal setting**: Set daily carbon budgets and view your goal progress
+- **Responsive design**: Works across desktop, tablet, and mobile
+- **Offline fallback**: LocalStorage backup when the API is temporarily unavailable
 
 ---
 
 ## 🛠 Tech Stack
 
-### Frontend Framework
-- **React 19.2.0** - Latest React with concurrent features
-- **TypeScript 5.9.3** - Type-safe JavaScript with strict mode
-- **Vite 7.2.4** - Lightning-fast build tool and dev server
-
-### Libraries & Tools
-- **Recharts 3.7.0** - Declarative charting library
-- **React DOM 19.2.0** - React rendering for web
-- **ESLint 9.39.1** - Code quality and consistency
-
-### Development Tools
-- **TypeScript ESLint** - TypeScript linting support
-- **Vite Plugin React** - React Fast Refresh support
-- **CSS3 Custom Properties** - Dynamic theming system
-
-### Data Persistence
-- **LocalStorage API** - Browser-based client-side storage
-- **JSON Serialization** - Structured data storage
-
-### Build & Deploy
-- **Vite Build System** - Optimized production bundles
-- **TypeScript Compiler** - Type checking and validation
-- **Static Site Ready** - Deploy anywhere (Vercel, Netlify, etc.)
+- **React 19.2** — modern UI rendering
+- **TypeScript 5.9** — strong type safety
+- **Vite 7.2** — fast dev server and optimized builds
+- **Recharts** — chart visualizations
+- **Axios** — backend API communication
+- **ESLint** — code quality enforcement
 
 ---
 
 ## 📁 Project Structure
 
-```
-EcoTrack-Dashboard/
-│
-├── public/                          # Static assets
-│   └── vite.svg                     # Vite logo
-│
-├── src/                             # Source code
-│   ├── assets/                      # Asset files
-│   │   └── Utility/
-│   │       └── carbonFngine.ts      # Carbon calculation engine
-│   │
-│   ├── components/                  # React components
-│   │   ├── ActivityTable.tsx        # Activity list display
-│   │   ├── ActivityTable.css
-│   │   ├── EmissionsCharts.tsx      # Pie chart visualization
-│   │   ├── Header.tsx               # Navigation header
-│   │   ├── Header.css
-│   │   ├── HistoryPage.tsx          # Complete history view
-│   │   ├── ImpactHero.tsx           # Hero section with metrics
-│   │   ├── ImpactHero.css
-│   │   ├── LogActivityForm.tsx      # Activity logging form
-│   │   ├── LogActivityForm.css
-│   │   ├── StateCard.tsx            # Statistics card component
-│   │   └── StateCard.css
-│   │
-│   ├── context/                     # State management
-│   │   └── EcoContext.tsx           # Global application state
-│   │
-│   ├── services/                    # Business logic
-│   │   └── activityServices.ts      # LocalStorage persistence
-│   │
-│   ├── types/                       # TypeScript definitions
-│   │   └── index.ts                 # Type interfaces
-│   │
-│   ├── App.tsx                      # Main application component
-│   ├── App.css                      # Global app styles
-│   ├── index.css                    # CSS variables & reset
-│   └── main.tsx                     # React entry point
-│
-├── dist/                            # Production build output
-├── node_modules/                    # Dependencies
-│
-├── index.html                       # HTML entry point
-├── package.json                     # Project metadata & scripts
-├── package-lock.json                # Dependency lock file
-├── vite.config.ts                   # Vite configuration
-├── tsconfig.json                    # TypeScript root config
-├── tsconfig.app.json                # TypeScript app config
-├── tsconfig.node.json               # TypeScript node config
-├── eslint.config.js                 # ESLint configuration
-├── .gitignore                       # Git ignore patterns
-└── README.md                        # This file
-```
+- `src/`
+  - `assets/Utility/carbonFngine.ts` — Carbon calculation engine
+  - `components/` — React views and UI pieces
+  - `context/EcoContext.tsx` — global application state and actions
+  - `services/api.ts` — backend integration and auth
+  - `services/activityServices.ts` — local persistence layer
+  - `types/index.ts` — shared TypeScript models
+  - `App.tsx` — main routing and dashboard composition
+- `public/` — static assets
+- `package.json` — scripts and dependencies
+- `tsconfig.json` — TypeScript configuration
+- `vite.config.ts` — Vite configuration
 
-### Directory Explanations
+### Directory Overview
 
-#### `src/assets/Utility/`
-Contains the core carbon calculation engine. This module:
-- Defines CO₂ conversion constants
-- Implements activity-specific calculation algorithms
-- Provides real-world impact translations
-- Exports pure functions for predictable calculations
-
-#### `src/components/`
-All React UI components with their associated CSS:
-- **Presentational Components**: Pure components for UI rendering
-- **Container Components**: Components with business logic
-- **Co-located Styles**: CSS files alongside components for maintainability
-
-#### `src/context/`
-Global state management using React Context API:
-- Centralized activity storage
-- CRUD operation methods
-- Automatic localStorage synchronization
-- Type-safe context hooks
-
-#### `src/services/`
-Service layer for data operations:
-- LocalStorage abstraction
-- Data serialization/deserialization
-- Future API integration preparation
-
-#### `src/types/`
-TypeScript type definitions:
-- Interface definitions for activities
-- Context type definitions
-- Shared types across the application
+- `src/assets/Utility/`: carbon math and helpers
+- `src/components/`: reusable and page-level UI components
+- `src/context/`: React Context provider and hooks
+- `src/services/`: API and persistence abstractions
+- `src/types/`: shared interface definitions
 
 ---
 
@@ -261,263 +105,78 @@ TypeScript type definitions:
 
 ### Prerequisites
 
-Ensure you have the following installed:
-- **Node.js**: Version 18.x or higher
-- **npm**: Version 9.x or higher (comes with Node.js)
-- **Git**: For cloning the repository
+Make sure you have:
+- Node.js 18.x or later
+- npm 9.x or later
 
-Check your versions:
-```bash
-node --version  # Should be v18.x.x or higher
-npm --version   # Should be 9.x.x or higher
-```
+### Setup
 
-### Installation Steps
-
-#### 1. Clone the Repository
-```bash
-git clone https://github.com/yourusername/EcoTrack-Dashboard.git
-cd EcoTrack-Dashboard
-```
-
-#### 2. Install Dependencies
 ```bash
 npm install
-```
-
-This will install all required packages:
-- React and React DOM
-- TypeScript and type definitions
-- Vite and plugins
-- Recharts for visualizations
-- ESLint and development tools
-
-**Installation time**: Approximately 1-2 minutes depending on internet speed
-
-#### 3. Start Development Server
-```bash
 npm run dev
 ```
 
-You should see output like:
-```
-  VITE v7.2.4  ready in 500 ms
+### Open the app
 
-  ➜  Local:   http://localhost:5173/
-  ➜  Network: use --host to expose
-  ➜  press h + enter to show help
-```
-
-#### 4. Open in Browser
-Navigate to `http://localhost:5173` in your web browser.
-
-**Success indicators:**
-- Header with "EcoTrack" logo visible
-- Light/Dark theme toggle functional
-- Dashboard with statistics cards displayed
-- No console errors in browser DevTools
+Visit `http://localhost:5173` in your browser.
 
 ---
 
 ## 📖 Usage Guide
 
-### Step-by-Step Workflow
+### Dashboard workflow
 
-#### 1. **Log Your First Activity**
+- **Log activities** manually using the activity form.
+- **Review daily and monthly totals** in the dashboard header.
+- **Track progress** against your daily carbon budget.
+- **Search and filter** history to find past entries.
+- **Delete or clear** activity history as needed.
 
-On the Dashboard, locate the "Log Activity" form:
+### View types
 
-1. **Select Activity Type** from the dropdown:
-   - Streaming (for Netflix, YouTube, Disney+, etc.)
-   - Video Call (for Zoom, Teams, Meet, etc.)
-   - Email (for Gmail, Outlook, etc.)
-   - Browsing (for general web surfing)
+- **Dashboard**: summary metrics, charts, predictions, and recent usage.
+- **History**: full activity list with search and delete.
+- **Profile**: goal settings and account controls.
 
-2. **Enter Duration** in minutes:
-   - Type the number of minutes you spent on the activity
-   - Example: 60 for one hour, 30 for half an hour
+### Best practices
 
-3. **Click "Log Activity"** button
-
-4. **Observe the Update**:
-   - Total carbon impact increases in the hero section
-   - New entry appears in the Activity Table
-   - Pie chart updates with new data
-   - Statistics cards recalculate
-
-**Example:**
-```
-Type: Streaming
-Duration: 120 minutes (2 hours)
-Result: 0.36 kg CO₂ added
-```
-
-#### 2. **View Your Dashboard**
-
-The Dashboard provides a comprehensive overview:
-
-**Hero Section:**
-- Large display of total CO₂ emissions
-- Real-world equivalents (km driven, phones charged)
-- Visual emphasis on your cumulative impact
-
-**Time Range Selector:**
-- Filter activities by different periods
-- Click "Last 7 days", "30 days", "6 months", or "year"
-- Statistics automatically update for selected range
-
-**Statistics Cards:**
-- **Activities Logged**: Count of all entries
-- **Highest Impact**: Activity producing most CO₂
-- **Daily Average**: Estimated daily carbon (total ÷ 30)
-- **Most Frequent**: Your most common activity type
-
-**Activity Table:**
-- Shows last 5 activities
-- Displays type, duration, and carbon produced
-- Newest activities appear first
-- Empty state when no activities logged
-
-**Emissions Chart:**
-- Pie chart breakdown by activity type
-- Color-coded segments (Streaming: teal, Video Call: blue, Email: yellow, Browsing: red)
-- Interactive tooltips on hover
-- Legend for easy identification
-
-#### 3. **Explore Activity History**
-
-Click "History" in the navigation header:
-
-**History Page Features:**
-- Complete list of all logged activities
-- "Total Entries" card showing count
-- "Total Emissions" card showing cumulative CO₂
-- Full activity table with all entries
-- "Clear History" button (use with caution!)
-
-**Clearing History:**
-1. Click "Clear History" button
-2. Confirm the action (data cannot be recovered)
-3. All activities are permanently removed
-4. Return to Dashboard to start fresh
-
-#### 4. **Switch Themes**
-
-Click the theme toggle button in the header:
-- **Sun icon (☀️)**: Switch to light mode
-- **Moon icon (🌙)**: Switch to dark mode
-- Preference is saved to localStorage
-- Theme persists across browser sessions
-
-#### 5. **Interpret Your Data**
-
-**Understanding Carbon Values:**
-- **0.01-0.10 kg CO₂**: Low impact (emails, short browsing)
-- **0.10-0.50 kg CO₂**: Moderate impact (video calls)
-- **0.50+ kg CO₂**: High impact (long streaming sessions)
-
-**Real-World Comparisons:**
-- **5 km driven**: Equivalent to 1 kg CO₂
-- **120 phones charged**: Equivalent to 1 kg CO₂
-
-**Making Reductions:**
-- Reduce streaming quality (720p vs 4K)
-- Limit video call duration
-- Use audio-only when video isn't necessary
-- Clear email inbox regularly (reduces server storage)
+- Log each session with accurate duration.
+- Use the history view to verify high-impact items.
+- Adjust your daily goal if your usage pattern changes.
+- Keep an eye on trends instead of one-time values.
 
 ---
 
 ## ⚙️ Carbon Calculation Engine
 
-### Scientific Foundation
+The core calculation engine in `src/assets/Utility/carbonFngine.ts` converts activity duration into kg CO₂e using proven digital emission factors.
 
-The carbon calculation engine (`src/assets/Utility/carbonFngine.ts`) uses industry-standard conversion rates based on:
-- Data center energy consumption (PUE: 1.58 average)
-- Network infrastructure energy
-- Device energy consumption
-- Global electricity carbon intensity (0.475 kg CO₂/kWh)
+### How it works
 
-### Calculation Formulas
+- Streaming, video calls, email, and browsing are mapped to energy and data transfer estimates.
+- Each activity type uses a fixed conversion factor to calculate carbon output.
+- Results are combined into totals, averages, and real-world equivalents.
 
-#### Constants
-```typescript
-const CO2_PER_GB = 0.06; // kg CO₂ per GB of data transfer
-const CO2_PER_HOUR_VIDEO_CALL = 0.15; // kg CO₂ per hour
-```
+### Design principles
 
-#### Activity-Specific Algorithms
+- Conservative, industry-aligned estimates
+- Stable math with predictable results
+- Clear separation between activity input and carbon output
+- Easy extension for new activity categories
 
-**1. Streaming (Netflix, YouTube)**
-```typescript
-Data Usage: 3 GB per hour (HD quality)
-Formula: (duration / 60) × 3 × CO2_PER_GB
-Example: 120 minutes = (120 / 60) × 3 × 0.06 = 0.36 kg CO₂
-```
+### Real-world translations
 
-**Assumptions:**
-- HD quality streaming (1080p)
-- Average bitrate: 6 Mbps
-- Includes data center processing and CDN delivery
+The app also converts total carbon into intuitive comparisons such as:
+- kilometers driven
+- smartphone charges
+- equivalent household energy use
 
-**2. Video Calls (Zoom, Teams)**
-```typescript
-Formula: (duration / 60) × CO2_PER_HOUR_VIDEO_CALL
-Example: 60 minutes = (60 / 60) × 0.15 = 0.15 kg CO₂
-```
+### Future improvements
 
-**Assumptions:**
-- Two-way video communication
-- Standard definition (720p)
-- Includes encoding/decoding, transmission, and server processing
-
-**3. Email (Gmail, Outlook)**
-```typescript
-Data Usage: ~0.004 kg CO₂ per email (average)
-Formula: (duration / 2) × 0.004
-Example: 10 minutes = (10 / 2) × 0.004 = 0.02 kg CO₂
-```
-
-**Assumptions:**
-- Average email size: 75 KB (including attachments)
-- 2 minutes per email (reading/composing)
-- Includes email server storage and transmission
-
-**4. Browsing (General Web)**
-```typescript
-Data Usage: 0.5 GB per hour
-Formula: (duration / 60) × 0.5 × CO2_PER_GB
-Example: 30 minutes = (30 / 60) × 0.5 × 0.06 = 0.015 kg CO₂
-```
-
-**Assumptions:**
-- Mixed content (text, images, minimal video)
-- Average page weight: 2 MB
-- 15 pages per hour browsing
-
-### Real-World Impact Translations
-
-**Kilometers Driven:**
-```typescript
-Formula: totalCO2 × 5
-Basis: Average car emits 0.2 kg CO₂ per km
-Example: 1 kg CO₂ = 5 km driven
-```
-
-**Smartphones Charged:**
-```typescript
-Formula: totalCO2 × 120
-Basis: Charging smartphone = ~8.3 Wh = 0.0083 kg CO₂
-Example: 1 kg CO₂ = 120 full smartphone charges
-```
-
-### Data Sources
-
-Calculations based on:
-- **Carbon Trust** carbon footprint studies
-- **IEA** (International Energy Agency) data center reports
-- **The Shift Project** digital carbon footprint research
-- **Global e-Sustainability Initiative (GeSI)** standards
+- Location-aware carbon intensity
+- Device-specific energy profiles
+- More granular activity models
+- Direct comparison to personal sustainability goals
 
 ### Accuracy Considerations
 
@@ -843,523 +502,21 @@ App
 
 ## 🔄 State Management
 
-### Architecture: React Context API
+The app uses React Context to keep state centralized and predictable.
 
-The application uses React Context API for centralized state management, providing a lightweight alternative to Redux for this application's scope.
-
-### EcoContext Provider
-
-**Location:** `src/context/EcoContext.tsx`
-
-**Purpose:**
-- Centralized activity storage
-- CRUD operation methods
-- Automatic localStorage synchronization
-- Derived statistics calculations
-
-### Context Structure
-
-```typescript
-interface EcoContextType {
-  activities: Activity[];                           // All logged activities
-  addActivity: (type: string, duration: number) => void;  // Create
-  clearActivities: () => void;                      // Delete all
-  totalCarbon: number;                              // Derived: sum of all carbon
-}
-```
-
-### Provider Implementation
-
-```typescript
-export const EcoProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [activities, setActivities] = useState<Activity[]>([]);
-
-  // Load from localStorage on mount
-  useEffect(() => {
-    const saved = activityService.getAll();
-    setActivities(saved);
-  }, []);
-
-  // Save to localStorage on activities change
-  useEffect(() => {
-    activityService.saveAll(activities);
-  }, [activities]);
-
-  // ... CRUD methods
-
-  return (
-    <EcoContext.Provider value={{ activities, addActivity, clearActivities, totalCarbon }}>
-      {children}
-    </EcoContext.Provider>
-  );
-};
-```
-
-### Custom Hook: useEco
-
-```typescript
-export const useEco = (): EcoContextType => {
-  const context = useContext(EcoContext);
-  if (!context) {
-    throw new Error('useEco must be used within EcoProvider');
-  }
-  return context;
-};
-```
-
-**Usage in Components:**
-```typescript
-const { activities, addActivity, totalCarbon } = useEco();
-```
-
-### CRUD Operations
-
-#### Create: addActivity
-```typescript
-const addActivity = (type: string, duration: number) => {
-  const carbonProduced = calculateCarbon(type, duration);
-  const newActivity: Activity = {
-    id: Date.now(),              // Timestamp-based unique ID
-    type,
-    duration,
-    carbonProduced
-  };
-  setActivities(prev => [...prev, newActivity]);
-};
-```
-
-**Flow:**
-1. Calculate carbon using engine
-2. Create activity object with unique ID
-3. Add to activities array
-4. useEffect saves to localStorage
-5. UI components re-render automatically
-
-#### Read: activities
-```typescript
-// Access activities array directly from context
-const { activities } = useEco();
-
-// Filtering example
-const recentActivities = activities
-  .filter(a => isWithinTimeRange(a, '7days'))
-  .slice(0, 5);
-```
-
-#### Update: Not Implemented
-Activities are immutable records. Once logged, they cannot be edited. This design choice ensures:
-- Data integrity
-- Audit trail preservation
-- Simplified state management
-
-#### Delete: clearActivities
-```typescript
-const clearActivities = () => {
-  setActivities([]);
-  // useEffect automatically clears localStorage
-};
-```
-
-**Usage:**
-```typescript
-if (confirm('Clear all activities?')) {
-  clearActivities();
-}
-```
-
-### Derived State: totalCarbon
-
-```typescript
-const totalCarbon = activities.reduce((sum, activity) => sum + activity.carbonProduced, 0);
-```
-
-**Characteristics:**
-- Computed on-the-fly
-- No separate state needed
-- Always in sync with activities
-- Efficient for array sizes < 10,000
-
-### Persistence Strategy
-
-**localStorage Integration:**
-```typescript
-// Service layer (src/services/activityServices.ts)
-export const activityService = {
-  getAll: (): Activity[] => {
-    const stored = localStorage.getItem('eco-activities');
-    return stored ? JSON.parse(stored) : [];
-  },
-
-  saveAll: (activities: Activity[]): void => {
-    localStorage.setItem('eco-activities', JSON.stringify(activities));
-  }
-};
-```
-
-**Synchronization:**
-1. **On Mount:** Load from localStorage
-2. **On Change:** Save to localStorage automatically
-3. **Cross-Tab:** Changes persist but don't sync between tabs (limitation of current implementation)
-
-### State Flow Diagram
-
-```
-User Action (e.g., Log Activity)
-        ↓
-  Component calls addActivity()
-        ↓
-  Context updates activities state
-        ↓
-  useEffect triggers localStorage save
-        ↓
-  React re-renders components with new state
-        ↓
-  UI updates (table, chart, stats)
-```
-
-### Performance Considerations
-
-**Current Optimizations:**
-- Direct state access (no selectors needed for small state)
-- useEffect dependencies optimized
-- No unnecessary re-renders (React 19 automatic batching)
-
-**Future Optimizations:**
-- useMemo for expensive calculations (if activities > 1000)
-- useCallback for stable function references
-- React.memo for pure components
-- Virtual scrolling for large activity lists
-
----
+- `src/context/EcoContext.tsx` stores user data, activities, goals, and UI state
+- `useEco()` exposes actions like `addActivity`, `deleteActivity`, `clearActivities`, `login`, `register`, and `logout`
+- LocalStorage is used for offline resilience and theme persistence
+- Activity syncing is designed to fall back gracefully when the API is unavailable
 
 ## 🎨 Styling & Theming
 
-### CSS Architecture
+The UI is styled with component-specific CSS and CSS variables for theming.
 
-The application uses a modern CSS architecture based on:
-- **CSS Custom Properties** (variables) for theming
-- **Component-scoped styles** for maintainability
-- **Mobile-first responsive design**
-- **Utility classes** for common patterns
-
-### Theme System
-
-**Location:** `src/index.css`
-
-#### CSS Custom Properties
-
-**Light Mode (Default):**
-```css
-:root {
-  /* Colors */
-  --primary: #059669;        /* Emerald green */
-  --secondary: #3b82f6;      /* Blue */
-  --accent: #f59e0b;         /* Amber */
-  --danger: #ef4444;         /* Red */
-
-  /* Surfaces */
-  --bg-app: #f3f4f6;         /* Light gray background */
-  --bg-card: #ffffff;        /* White cards */
-  --bg-hover: #f9fafb;       /* Hover state */
-
-  /* Text */
-  --text-main: #111827;      /* Almost black */
-  --text-secondary: #6b7280; /* Gray */
-  --text-light: #9ca3af;     /* Light gray */
-
-  /* Effects */
-  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
-  --shadow-md: 0 4px 6px rgba(0,0,0,0.1);
-  --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
-  --border: #e5e7eb;         /* Light border */
-  --border-radius: 12px;     /* Rounded corners */
-}
-```
-
-**Dark Mode:**
-```css
-.dark {
-  /* Surfaces */
-  --bg-app: #111827;         /* Dark gray background */
-  --bg-card: #1f2937;        /* Darker gray cards */
-  --bg-hover: #374151;       /* Hover state */
-
-  /* Text */
-  --text-main: #f9fafb;      /* Almost white */
-  --text-secondary: #d1d5db; /* Light gray */
-  --text-light: #9ca3af;     /* Gray */
-
-  /* Effects */
-  --border: #374151;         /* Dark border */
-}
-```
-
-#### Theme Toggle Implementation
-
-**State Management:**
-```typescript
-const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-  return localStorage.getItem('theme') as 'light' | 'dark' || 'light';
-});
-
-const toggleTheme = () => {
-  const newTheme = theme === 'light' ? 'dark' : 'light';
-  setTheme(newTheme);
-  localStorage.setItem('theme', newTheme);
-};
-```
-
-**DOM Application:**
-```typescript
-useEffect(() => {
-  document.documentElement.classList.toggle('dark', theme === 'dark');
-}, [theme]);
-```
-
-### Global Styles
-
-**Location:** `src/index.css`
-
-#### Typography
-```css
-body {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-```
-
-#### Reset & Base Styles
-```css
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-```
-
-### Utility Classes
-
-**Card Component:**
-```css
-.card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--border-radius);
-  padding: 1.5rem;
-  box-shadow: var(--shadow-sm);
-  transition: all 0.2s ease;
-}
-
-.card:hover {
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
-}
-```
-
-**Button Styles:**
-```css
-.btn {
-  padding: 0.75rem 1.5rem;
-  border: none;
-  border-radius: 8px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.btn-primary {
-  background: linear-gradient(135deg, var(--primary), var(--secondary));
-  color: white;
-}
-
-.btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-}
-
-.btn-danger {
-  background: var(--danger);
-  color: white;
-}
-```
-
-**Layout Grids:**
-```css
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1.5rem;
-}
-
-.dashboard-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 2rem;
-}
-
-@media (max-width: 768px) {
-  .dashboard-grid {
-    grid-template-columns: 1fr;
-  }
-}
-```
-
-### Component-Specific Styles
-
-Each component has its own CSS file for encapsulation:
-
-#### Header.css
-```css
-.header {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  background: linear-gradient(135deg, var(--primary), var(--secondary));
-  box-shadow: var(--shadow-md);
-  padding: 1rem 2rem;
-}
-```
-
-#### ImpactHero.css
-```css
-.impact-hero {
-  background: linear-gradient(135deg, var(--primary), var(--secondary));
-  color: white;
-  padding: 3rem 2rem;
-  border-radius: var(--border-radius);
-  text-align: center;
-}
-
-.impact-hero .carbon-value {
-  font-size: 4rem;
-  font-weight: 700;
-  line-height: 1;
-}
-```
-
-#### ActivityTable.css
-```css
-.activity-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.activity-table tr:hover {
-  background: var(--bg-hover);
-  cursor: pointer;
-}
-
-.activity-table td {
-  padding: 1rem;
-  border-bottom: 1px solid var(--border);
-}
-```
-
-### Responsive Design
-
-**Breakpoints:**
-```css
-/* Mobile First */
-/* 0-767px: Base styles (mobile) */
-
-/* Tablet */
-@media (min-width: 768px) {
-  /* Tablet-specific adjustments */
-}
-
-/* Desktop */
-@media (min-width: 1024px) {
-  /* Desktop-specific adjustments */
-}
-
-/* Large Desktop */
-@media (min-width: 1440px) {
-  /* Large screen optimizations */
-}
-```
-
-**Mobile Optimizations:**
-- Single column layouts
-- Larger touch targets (min 44px)
-- Readable font sizes (min 16px to prevent zoom)
-- Horizontal scrolling for tables
-- Collapsible navigation
-
-### Animation & Transitions
-
-**Standard Transition:**
-```css
-transition: all 0.2s ease;
-```
-
-**Hover Effects:**
-```css
-transform: translateY(-2px);  /* Lift effect */
-box-shadow: var(--shadow-md); /* Depth increase */
-```
-
-**Theme Transitions:**
-```css
-* {
-  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
-}
-```
-
-### Gradient Usage
-
-**Hero Sections:**
-```css
-background: linear-gradient(135deg, var(--primary), var(--secondary));
-```
-
-**Buttons:**
-```css
-background: linear-gradient(135deg, #10b981, #3b82f6);
-```
-
-**Hover Enhancement:**
-```css
-.btn:hover {
-  background: linear-gradient(135deg, #059669, #2563eb); /* Slightly darker */
-}
-```
-
-### Accessibility Considerations
-
-**Color Contrast:**
-- WCAG AA compliant contrast ratios
-- Light mode: 4.5:1 minimum
-- Dark mode: 7:1 for enhanced readability
-
-**Focus Indicators:**
-```css
-button:focus,
-input:focus,
-select:focus {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-```
-
-**Reduced Motion:**
-```css
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-```
-
----
+- Light and dark modes are controlled via a theme toggle
+- Responsive layout adapts to mobile, tablet, and desktop
+- Reusable card and button styles support consistent design
+- Accessibility improvements are built in with contrast and reduced-motion support
 
 ## 🚀 Build & Deployment
 
