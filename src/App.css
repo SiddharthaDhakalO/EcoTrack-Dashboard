@@ -1,6 +1,8 @@
 .app-container {
   min-height: 100vh;
   background: var(--bg-app);
+  color: var(--text-main);
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 .content-shell {
@@ -21,6 +23,13 @@
   margin: 0 auto;
   padding: 1.25rem;
   animation: fade-up 0.35s ease both;
+}
+
+.card {
+  border-radius: var(--radius);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  background: var(--bg-card);
 }
 
 .hero-section {

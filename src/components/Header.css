@@ -62,9 +62,9 @@
 }
 
 .side-nav-btn.active {
-  background: var(--lime-300);
-  color: #29592f;
-  box-shadow: 0 8px 18px rgba(8, 43, 25, 0.22);
+  background: var(--accent);
+  color: var(--text-main);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
 }
 
 .side-nav-btn:hover {
@@ -90,9 +90,9 @@
   margin-top: auto;
   border-radius: 16px;
   padding: 0.9rem;
-  background: linear-gradient(145deg, #c7ea46, #a9d73f);
-  color: #194d2a;
-  border: 1px solid #85b62e;
+  background: var(--bg-hover);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
 }
 
 .tip-kicker {
@@ -138,8 +138,8 @@
 }
 
 .top-search:focus-within {
-  border-color: #cddf88;
-  box-shadow: 0 0 0 3px rgba(199, 234, 70, 0.25);
+  border-color: var(--accent);
+  box-shadow: var(--accent-shadow);
 }
 
 .top-search input {
@@ -152,7 +152,7 @@
 }
 
 .search-icon {
-  color: #7f8d84;
+  color: var(--text-secondary);
   margin-right: 0.55rem;
   width: 16px;
   height: 16px;
@@ -188,7 +188,7 @@
 .icon-btn:hover {
   transform: translateY(-1px);
   box-shadow: var(--shadow-md);
-  background: #f8fbef;
+  background: var(--bg-hover);
 }
 
 .icon-btn:active {
@@ -215,7 +215,7 @@
   width: 24px;
   height: 24px;
   border-radius: 999px;
-  background: #0d754e;
+  background: var(--primary);
   color: #fff;
   display: inline-flex;
   align-items: center;
@@ -247,42 +247,6 @@
 
 .mobile-overlay {
   display: none;
-}
-
-.top-search {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  width: min(380px, 100%);
-  border-radius: 999px;
-  padding: 0.6rem 1rem;
-  background: var(--surface-1);
-  border: 1px solid var(--border-color);
-  transition: box-shadow 0.2s ease, border-color 0.2s ease;
-  flex-shrink: 0;
-}
-
-.top-search:focus-within {
-  border-color: #cddf88;
-  box-shadow: 0 0 0 3px rgba(199, 234, 70, 0.25);
-}
-
-.top-search input {
-  border: none;
-  background: transparent;
-  width: 100%;
-  outline: none;
-  color: var(--text-main);
-  font-family: inherit;
-}
-
-.search-icon {
-  color: #7f8d84;
-  margin-right: 0.55rem;
-  width: 16px;
-  height: 16px;
-  display: inline-flex;
-  flex-shrink: 0;
 }
 
 .filter-toggle-btn {

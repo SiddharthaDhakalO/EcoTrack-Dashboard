@@ -31,6 +31,7 @@
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.04);
   --shadow-md: 0 8px 24px rgb(14 18 8 / 0.07);
   --shadow-lg: 0 18px 30px rgb(14 18 8 / 0.14);
+  --accent-shadow: 0 0 0 3px rgba(244, 208, 63, 0.25);
   --sidebar-bg: #06754a;
   --sidebar-text: #ebffe9;
 }
@@ -43,10 +44,27 @@
   --text-secondary: #b4c4ba;
   --text-light: #9eb2a6;
   --border-color: #25352c;
+  --surface-0: #1a2a24;
   --surface-1: #17211d;
   --surface-2: #121b17;
+  --accent-shadow: 0 0 0 3px rgba(244, 208, 63, 0.15);
   --sidebar-bg: #0b5238;
   --sidebar-text: #ddf5e4;
+}
+
+[data-theme='dark'] input,
+[data-theme='dark'] select,
+[data-theme='dark'] textarea {
+  background: #1a2a24;
+  color: var(--text-main);
+  border-color: #33453a;
+}
+
+[data-theme='dark'] input:focus,
+[data-theme='dark'] select:focus,
+[data-theme='dark'] textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(71, 153, 110, 0.35);
 }
 
 * {
@@ -72,6 +90,21 @@ input,
 select,
 textarea {
   font-family: inherit;
+}
+
+input,
+select,
+textarea {
+  background: var(--surface-0);
+  color: var(--text-main);
+  border: 1px solid var(--border-color);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(199, 234, 70, 0.25);
 }
 
 .card {

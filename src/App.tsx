@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import Header from './components/Header';
 import StateCard from './components/StateCard';
 import ImpactHero from './components/ImpactHero';
@@ -21,6 +21,23 @@ function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const { activities, addActivity, clearActivities, deleteActivity, totalCarbon, user, isLoading, dailyGoal } = useEco();
 
+  const searchFilteredActivities = useMemo(() => {
+    const normalized = searchQuery.trim().toLowerCase();
+    if (!normalized) return activities;
+
+    return activities.filter((a) => {
+      const content = [
+        a.type,
+        a.serviceName || '',
+        a.source || '',
+        String(a.duration),
+        String(a.carbonProduced),
+      ].join(' ').toLowerCase();
+
+      return content.includes(normalized);
+    });
+  }, [activities, searchQuery]);
+
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'light');
 
   useEffect(() => {
@@ -31,6 +48,12 @@ function App() {
   useEffect(() => {
     setFilteredActivities(activities);
   }, [activities]);
+
+  useEffect(() => {
+    if (currentView === 'history') {
+      setFilteredActivities(searchFilteredActivities);
+    }
+  }, [currentView, searchFilteredActivities]);
 
   const now = new Date();
   const todayStr = now.toDateString();
@@ -132,7 +155,7 @@ function App() {
           <CarbonFilter activities={activities} searchQuery={searchQuery} onFilterChange={setFilteredActivities} />
 
           <div className="stats-grid">
-            <StateCard icon="📝" value={activities.length} label="Activities Logged" subtext="Total entries" trend="↗ Increasing" />
+            <StateCard icon="📝" value={filteredActivities.length} label="Activities Logged" subtext="Filtered entries" trend="↗ Updated" />
             <StateCard icon="🔌" value={stats.autoTracked} label="Auto-Tracked" subtext="From extension" trend="✓ Active" />
             <StateCard icon="⚡" value={stats.topImpact} label="Highest Impact" subtext="Major contributor" trend="⚠ High" />
             <StateCard icon="📉" value={`${stats.dailyAvg.toFixed(2)} kg`} label="Daily Average" subtext="Est. based on logs" trend="↘ Stable" />
@@ -156,13 +179,13 @@ function App() {
           <section className="section-header">
             <h2 className="section-title">Recent Usage Timeline</h2>
           </section>
-          <RecentUsage activities={activities.slice(0, 10)} onDelete={deleteActivity} />
+          <RecentUsage activities={filteredActivities.slice(0, 10)} onDelete={deleteActivity} />
         </main>
       );
     }
 
     if (currentView === 'history') {
-      return <HistoryPage activities={activities} onClearHistory={handleClearHistory} onDeleteActivity={deleteActivity} />;
+      return <HistoryPage activities={searchFilteredActivities} onClearHistory={handleClearHistory} onDeleteActivity={deleteActivity} />;
     }
 
     if (currentView === 'profile') {

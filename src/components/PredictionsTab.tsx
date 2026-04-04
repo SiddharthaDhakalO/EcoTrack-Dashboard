@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend, ResponsiveContainer, Area, ComposedChart } from 'recharts';
+import { ComposedChart, Line, Area, XAxis, YAxis, Tooltip, CartesianGrid, Legend, ResponsiveContainer } from 'recharts';
 import { apiClient } from '../services/api';
 
 interface DailyCarbonData {
@@ -116,6 +116,8 @@ const PredictionsTab = ({ userId, historicalData }: PredictionsTabProps) => {
 
     if (error) return <div className="card" style={{ padding: '2rem', textAlign: 'center', backgroundColor: '#fff5f5', color: '#dc2626' }}>⚠️ {error}</div>;
 
+    if (combinedData.length === 0) return <div className="card" style={{ padding: '1.5rem', textAlign: 'center' }}>No data available for predictions yet.</div>;
+
     return (
         <div className="predictions-wrapper" style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
 
@@ -136,8 +138,8 @@ const PredictionsTab = ({ userId, historicalData }: PredictionsTabProps) => {
 
             <div className="card" style={{ padding: '1.2rem' }}>
                 <h2 style={{ margin: '0 0 1rem', fontSize: '1.1rem', color: 'var(--green-800)' }}>Environmental Impact Forecast (SSA Model)</h2>
-                <div style={{ height: 350, width: '100%' }}>
-                    <ResponsiveContainer width="100%" height="100%">
+                <div style={{ minHeight: 300, minWidth: 0, height: 350, width: '100%' }}>
+                    <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0} debounce={100}>
                         {/* 3. Changed to ComposedChart to allow Area + Line together */}
                         <ComposedChart data={combinedData}>
                             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eee" />
@@ -149,24 +151,25 @@ const PredictionsTab = ({ userId, historicalData }: PredictionsTabProps) => {
                             />
                             <Legend />
 
-                            {/* 4. Shaded Confidence Interval - Lower Bound */}
-                            <Line
-                                type="monotone"
-                                dataKey="lowerBoundary"
-                                stroke="transparent"
-                                strokeWidth={0}
-                                name="Lower Bound"
-                            />
-
-                            {/* 5. Upper Bound for Area Fill */}
-                            <Line
+                            {/* 4. Shaded Confidence Interval - 95% Confidence Range */}
+                            <Area
                                 type="monotone"
                                 dataKey="upperBoundary"
                                 stroke="transparent"
-                                strokeWidth={0}
                                 fill="#f59e0b"
                                 fillOpacity={0.15}
                                 name="95% Confidence Range"
+                                isAnimationActive={false}
+                            />
+
+                            <Area
+                                type="monotone"
+                                dataKey="lowerBoundary"
+                                stroke="transparent"
+                                fill="white"
+                                fillOpacity={1}
+                                name="Lower Bound"
+                                isAnimationActive={false}
                             />
 
                             <Line
