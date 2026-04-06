@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ComposedChart, Line, Area, XAxis, YAxis, Tooltip, CartesianGrid, Legend, ResponsiveContainer } from 'recharts';
+import { ComposedChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, Legend, ResponsiveContainer } from 'recharts';
 import { apiClient } from '../services/api';
 
 interface DailyCarbonData {
@@ -35,6 +35,8 @@ interface ChartDataPoint {
     predicted: number | null;
     lowerBoundary: number | null;
     upperBoundary: number | null;
+    timestamp: number;
+    displayDate: string;
 }
 
 const PredictionsTab = ({ userId, historicalData }: PredictionsTabProps) => {
@@ -59,7 +61,9 @@ const PredictionsTab = ({ userId, historicalData }: PredictionsTabProps) => {
                     nextDate.setDate(lastDate.getDate() + (i + 1));
 
                     return {
-                        date: nextDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+                        date: nextDate.toISOString(),
+                        timestamp: nextDate.getTime(),
+                        displayDate: nextDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
                         predicted: Math.round(val * 100) / 100,
                         lowerBoundary: Math.round(forecast.confidenceLowerBound[i] * 100) / 100,
                         upperBoundary: Math.round(forecast.confidenceUpperBound[i] * 100) / 100,
@@ -112,7 +116,7 @@ const PredictionsTab = ({ userId, historicalData }: PredictionsTabProps) => {
 // 3. THE MAGIC FIX: Sort everything by time so the line is smooth
 .sort((a, b) => a.timestamp - b.timestamp);
 
-    if (isLoading) return <div className="card" style={{ padding: '2rem', textAlign: 'center' }}>🧠 AI is calculating your SSA forecast...</div>;
+    if (isLoading) return <div className="card" style={{ padding: '2rem', textAlign: 'center' }}>🧠 AI is generating your prediction...</div>;
 
     if (error) return <div className="card" style={{ padding: '2rem', textAlign: 'center', backgroundColor: '#fff5f5', color: '#dc2626' }}>⚠️ {error}</div>;
 
@@ -137,64 +141,55 @@ const PredictionsTab = ({ userId, historicalData }: PredictionsTabProps) => {
             )}
 
             <div className="card" style={{ padding: '1.2rem' }}>
-                <h2 style={{ margin: '0 0 1rem', fontSize: '1.1rem', color: 'var(--green-800)' }}>Environmental Impact Forecast (SSA Model)</h2>
+                <h2 style={{ margin: '0 0 1rem', fontSize: '1.1rem', color: 'var(--green-800)' }}>Prediction Graph</h2>
                 <div style={{ minHeight: 300, minWidth: 0, height: 350, width: '100%' }}>
                     <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0} debounce={100}>
-                        {/* 3. Changed to ComposedChart to allow Area + Line together */}
                         <ComposedChart data={combinedData}>
                             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#eee" />
-                            <XAxis dataKey="date" tick={{ fontSize: 12 }} />
+                            <XAxis dataKey="displayDate" tick={{ fontSize: 12 }} interval="preserveStartEnd" minTickGap={20} />
                             <YAxis tick={{ fontSize: 12 }} />
                             <Tooltip 
                                 contentStyle={{ backgroundColor: '#f9fafb', border: '1px solid #e5e7eb' }}
                                 formatter={(value: any) => value !== null ? value.toFixed(2) : 'N/A'}
                             />
-                            <Legend />
-
-                            {/* 4. Shaded Confidence Interval - 95% Confidence Range */}
-                            <Area
-                                type="monotone"
-                                dataKey="upperBoundary"
-                                stroke="transparent"
-                                fill="#f59e0b"
-                                fillOpacity={0.15}
-                                name="95% Confidence Range"
-                                isAnimationActive={false}
-                            />
-
-                            <Area
-                                type="monotone"
-                                dataKey="lowerBoundary"
-                                stroke="transparent"
-                                fill="white"
-                                fillOpacity={1}
-                                name="Lower Bound"
-                                isAnimationActive={false}
-                            />
+                            <Legend verticalAlign="bottom" height={36} />
 
                             <Line
                                 type="monotone"
                                 dataKey="actual"
                                 stroke="#10b981"
                                 strokeWidth={3}
-                                dot={{ r: 4 }}
+                                dot={false}
+                                activeDot={{ r: 5 }}
                                 name="Historical Carbon"
                             />
 
                             <Line
                                 type="monotone"
                                 dataKey="predicted"
-                                stroke="#f59e0b"
+                                stroke="#f97316"
                                 strokeDasharray="5 5"
                                 strokeWidth={3}
-                                dot={{ r: 4 }}
+                                dot={false}
+                                activeDot={{ r: 5 }}
                                 name="Forecasted Carbon"
+                            />
+
+                            <Line
+                                type="monotone"
+                                dataKey="lowerBoundary"
+                                stroke="#6b7280"
+                                strokeDasharray="3 3"
+                                strokeWidth={2}
+                                dot={false}
+                                isAnimationActive={false}
+                                name="Lower Bound"
                             />
                         </ComposedChart>
                     </ResponsiveContainer>
                 </div>
                 <p style={{ fontSize: '0.75rem', color: '#888', fontStyle: 'italic', marginTop: '10px' }}>
-                    * The shaded area represents the statistical variance calculated by the Singular Spectrum Analysis algorithm.
+                    * The dashed line shows the lower bound for the prediction range.
                 </p>
             </div>
         </div>
