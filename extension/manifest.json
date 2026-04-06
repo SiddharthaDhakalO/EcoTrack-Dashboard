@@ -14,8 +14,8 @@
     },
     "action": {
         "default_popup": "index.html",
-        "default_width": 400,
-        "default_height": 600
+        "default_width": 520,
+        "default_height": 700
     },
     "content_scripts": [
         {

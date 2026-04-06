@@ -46,14 +46,9 @@ function App() {
   }, [theme]);
 
   useEffect(() => {
-    setFilteredActivities(activities);
-  }, [activities]);
-
-  useEffect(() => {
-    if (currentView === 'history') {
-      setFilteredActivities(searchFilteredActivities);
-    }
-  }, [currentView, searchFilteredActivities]);
+    // Apply search filtering universally across all views
+    setFilteredActivities(searchFilteredActivities);
+  }, [searchFilteredActivities]);
 
   const now = new Date();
   const todayStr = now.toDateString();

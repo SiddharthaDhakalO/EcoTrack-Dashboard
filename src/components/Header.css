@@ -204,6 +204,7 @@
   gap: 0.5rem;
   padding: 0.3rem 0.65rem;
   transition: transform 0.16s ease, box-shadow 0.16s ease;
+  cursor: pointer;
 }
 
 .user-pill:hover {
@@ -398,6 +399,11 @@
   }
 
   .user-pill {
+    display: flex;
+    padding: 0.3rem 0.5rem;
+  }
+
+  .pill-text {
     display: none;
   }
 
@@ -411,8 +417,42 @@
 }
 
 @media (max-width: 680px) {
-  .top-actions .icon-btn:nth-child(2),
-  .top-actions .icon-btn:last-child {
+  .topbar {
+    gap: 0.4rem;
+    padding: 0 0.75rem;
+  }
+
+  .hamburger-menu {
+    width: 32px;
+    height: 32px;
+    font-size: 1.2rem;
+  }
+
+  .top-search {
+    flex: 1;
+    padding: 0.5rem 0.75rem;
+    width: 100%;
+  }
+
+  .top-search input {
+    font-size: 14px;
+  }
+
+  .top-actions {
+    gap: 0.3rem;
+  }
+
+  .top-actions .icon-btn:nth-child(2) {
     display: none;
+  }
+
+  .user-pill {
+    padding: 0.3rem 0.35rem;
+  }
+
+  .pill-avatar {
+    width: 28px;
+    height: 28px;
+    font-size: 0.65rem;
   }
 }

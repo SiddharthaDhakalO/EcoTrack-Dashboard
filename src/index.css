@@ -60,11 +60,36 @@
   border-color: #33453a;
 }
 
+[data-theme='dark'] input::placeholder {
+  color: #7a8d84;
+}
+
 [data-theme='dark'] input:focus,
 [data-theme='dark'] select:focus,
 [data-theme='dark'] textarea:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px rgba(71, 153, 110, 0.35);
+}
+
+[data-theme='dark'] .top-search {
+  background: var(--surface-1);
+  border-color: #33453a;
+}
+
+[data-theme='dark'] .top-search input {
+  background: transparent;
+  color: var(--text-main);
+}
+
+[data-theme='dark'] .surface-1,
+[data-theme='dark'] .card,
+[data-theme='dark'] .bg-card {
+  background: #17211d;
+  color: var(--text-main);
+}
+
+[data-theme='dark'] button {
+  color: var(--text-main);
 }
 
 * {
