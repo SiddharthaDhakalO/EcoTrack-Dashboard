@@ -25,8 +25,9 @@ public class PredictionsController : ControllerBase
             try
             {
                 // 1. Fetch the last 30 days of summarized data for this user
+                var thirtyDaysAgo = DateTime.UtcNow.AddDays(-30).Date;
                 var history = await _context.Activities
-                    .Where(a => a.UserId == userId)
+                    .Where(a => a.UserId == userId && a.Timestamp.Date >= thirtyDaysAgo)
                     .GroupBy(a => a.Timestamp.Date)
                     .Select(g => new DailyCarbonData 
                     { 
@@ -36,19 +37,16 @@ public class PredictionsController : ControllerBase
                     .OrderBy(d => d.Date)
                     .ToListAsync();
 
-                // Get the last 30 days (client-side after materialization)
-                var last30Days = history.TakeLast(30).ToList();
-
-                if (last30Days.Count < 7)
+                if (history.Count < 7)
                 {
                     return BadRequest("Not enough data to generate an AI forecast. Please track at least 7 days of activity.");
                 }
 
                 // 2. Call the ML.NET SSA Service
-                var predictions = _forecastingService.PredictNextSevenDays(last30Days);
+                var predictions = _forecastingService.PredictNextSevenDays(history);
 
                 // 3. Generate AI Recommendation based on forecast
-                var historyValues = last30Days.Select(h => h.CarbonValue).ToList();
+                var historyValues = history.Select(h => h.CarbonValue).ToList();
                 var recommendation = _recommendationService.GetRecommendation(predictions.ForecastedCarbon ?? new float[0], historyValues);
 
                 // 4. Return the results to the React Dashboard with recommendation

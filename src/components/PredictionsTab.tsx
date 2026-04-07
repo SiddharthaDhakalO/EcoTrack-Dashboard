@@ -54,7 +54,7 @@ const PredictionsTab = ({ userId, historicalData }: PredictionsTabProps) => {
             try {
                 const response = await apiClient.get<ForecastResponse>(`/predictions/forecast/${userId}`);
                 const { forecast, recommendation } = response.data;
-                const lastDate = new Date(historicalData[historicalData.length - 1].date);
+                const lastDate = new Date();
 
                 const predictions: ChartDataPoint[] = forecast.forecastedCarbon.map((val, i) => {
                     const nextDate = new Date(lastDate);
@@ -85,35 +85,19 @@ const PredictionsTab = ({ userId, historicalData }: PredictionsTabProps) => {
     }, [userId, historicalData]);
 
    const combinedData: ChartDataPoint[] = [
-    // 1. Process Historical Data
+    // 1. Historical values
     ...historicalData.map((d) => ({
         date: d.date,
-        timestamp: new Date(d.date).getTime(), // Used for sorting
+        timestamp: new Date(d.date).getTime(),
         displayDate: new Date(d.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
         actual: d.actual,
         predicted: null,
         lowerBoundary: null,
         upperBoundary: null
     })),
-    // 2. Process Forecast Data
-    ...(forecastData.length > 0 ? [{
-        ...forecastData[0],
-        timestamp: new Date(historicalData[historicalData.length - 1].date).getTime(),
-        displayDate: new Date(historicalData[historicalData.length - 1].date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-        actual: historicalData[historicalData.length - 1]?.actual,
-    }, ...forecastData.slice(1).map((f, i) => {
-        const lastHistoryDate = new Date(historicalData[historicalData.length - 1].date);
-        const forecastDate = new Date(lastHistoryDate);
-        forecastDate.setDate(lastHistoryDate.getDate() + (i + 1));
-        
-        return {
-            ...f,
-            timestamp: forecastDate.getTime(),
-            displayDate: forecastDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-        };
-    })] : [])
+    // 2. Forecast values start after the historical timeline
+    ...forecastData
 ]
-// 3. THE MAGIC FIX: Sort everything by time so the line is smooth
 .sort((a, b) => a.timestamp - b.timestamp);
 
     if (isLoading) return <div className="card" style={{ padding: '2rem', textAlign: 'center' }}>🧠 AI is generating your prediction...</div>;
