@@ -6,47 +6,57 @@ interface Props {
   data: Activity[];
 }
 
-type CategoryKey = 'Technology' | 'Industries' | 'Vehicles' | 'Miscellaneous' | 'Buildings';
+type CategoryKey = 'Streaming' | 'Browsing' | 'Social Media' | 'Background Services' | 'Miscellaneous';
 
 const CATEGORY_COLORS: Record<CategoryKey, string> = {
-  Technology: '#b8df4f',
-  Industries: '#8fbc2d',
-  Vehicles: '#5e9e4d',
-  Miscellaneous: '#2b8a57',
-  Buildings: '#136444'
+  Streaming: '#6366f1',
+  Browsing: '#22c55e',
+  'Social Media': '#f97316',
+  'Background Services': '#0ea5e9',
+  Miscellaneous: '#a855f7'
 };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const mapToCategory = (type: string): CategoryKey => {
   const t = type.toLowerCase();
-  if (t.includes('shopping')) return 'Industries';
-  if (t.includes('video call') || t.includes('communication')) return 'Miscellaneous';
-  if (t.includes('gaming')) return 'Vehicles';
-  if (t.includes('cloud')) return 'Buildings';
-  return 'Technology';
+  if (t.includes('stream')) return 'Streaming';
+  if (t.includes('browse')) return 'Browsing';
+  if (t.includes('social')) return 'Social Media';
+  if (t.includes('background') || t.includes('service')) return 'Background Services';
+  return 'Miscellaneous';
 };
 
+interface MonthlyActivityTotals {
+  month: string;
+  Streaming: number;
+  Browsing: number;
+  'Social Media': number;
+  'Background Services': number;
+  Miscellaneous: number;
+  _idx: number;
+}
+
 const EmissionsChart = ({ data }: Props) => {
-  const totals = {
-    Technology: 0,
-    Industries: 0,
-    Vehicles: 0,
-    Miscellaneous: 0,
-    Buildings: 0
+  const totals: Record<CategoryKey, number> = {
+    Streaming: 0,
+    Browsing: 0,
+    'Social Media': 0,
+    'Background Services': 0,
+    Miscellaneous: 0
   };
 
   const year = data.length > 0
     ? (parseEcoTimestamp(data[data.length - 1].timestamp) || new Date()).getFullYear()
     : new Date().getFullYear();
 
-  const monthlyData = MONTHS.map((month, index) => ({
+  const monthlyData: MonthlyActivityTotals[] = MONTHS.map((month, index) => ({
     month,
-    Technology: 0,
-    Industries: 0,
-    Vehicles: 0,
+    Streaming: 0,
+    Browsing: 0,
+    'Social Media': 0,
+    'Background Services': 0,
     Miscellaneous: 0,
-    Buildings: 0,
     _idx: index
   }));
 
@@ -95,11 +105,11 @@ const EmissionsChart = ({ data }: Props) => {
               contentStyle={{ borderRadius: 12, border: '1px solid #dfe5d0', background: '#fff' }}
             />
             <Legend verticalAlign="bottom" wrapperStyle={{ fontSize: '12px', paddingTop: '8px' }} />
-            <Bar dataKey="Technology" stackId="emissions" fill={CATEGORY_COLORS.Technology} radius={[5, 5, 0, 0]} />
-            <Bar dataKey="Industries" stackId="emissions" fill={CATEGORY_COLORS.Industries} />
-            <Bar dataKey="Vehicles" stackId="emissions" fill={CATEGORY_COLORS.Vehicles} />
+            <Bar dataKey="Streaming" stackId="emissions" fill={CATEGORY_COLORS.Streaming} radius={[5, 5, 0, 0]} />
+            <Bar dataKey="Browsing" stackId="emissions" fill={CATEGORY_COLORS.Browsing} />
+            <Bar dataKey="Social Media" stackId="emissions" fill={CATEGORY_COLORS['Social Media']} />
+            <Bar dataKey="Background Services" stackId="emissions" fill={CATEGORY_COLORS['Background Services']} />
             <Bar dataKey="Miscellaneous" stackId="emissions" fill={CATEGORY_COLORS.Miscellaneous} />
-            <Bar dataKey="Buildings" stackId="emissions" fill={CATEGORY_COLORS.Buildings} />
           </BarChart>
         </ResponsiveContainer>
       </div>

@@ -204,13 +204,20 @@ async function endSession() {
 // Start a new tracking session
 async function startSession(url, tabId) {
     const service = TRACKED_SERVICES.find(s => url.includes(s.match));
-    if (service) {
-        await setSessionState(Date.now(), service, tabId);
-        console.log(`🚀 Tracking started: ${service.name} (${service.type})`);
+    if (!service) return;
+
+    const state = await getSessionState();
+    if (state.currentTabId === tabId && state.currentService?.name === service.name) {
+        // Already tracking the same service in the same tab; ignore reloads or redundant updates
+        return;
     }
+
+    await setSessionState(Date.now(), service, tabId);
+    console.log(`🚀 Tracking started: ${service.name} (${service.type})`);
 }
 
-// ========== MESSAGE LISTENER (from content script / dashboard) ==========
+// ========== MESSAGE LISTENER (from content script /dashboard) ==========
+
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.source === 'ecotrack-dashboard') {
@@ -243,6 +250,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
 // 1. Tab switches
 chrome.tabs.onActivated.addListener(async (activeInfo) => {
+    const state = await getSessionState();
+    if (state.currentTabId === activeInfo.tabId) {
+        return;
+    }
+
     await endSession();
     try {
         const tab = await chrome.tabs.get(activeInfo.tabId);
@@ -256,8 +268,14 @@ chrome.tabs.onActivated.addListener(async (activeInfo) => {
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
     if (changeInfo.url) {
         const state = await getSessionState();
-        if (state.currentTabId === tabId || !state.currentService) {
-            await endSession();
+        const service = TRACKED_SERVICES.find(s => changeInfo.url.includes(s.match));
+
+        if (state.currentTabId === tabId && state.currentService && service && state.currentService.name === service.name) {
+            return;
+        }
+
+        await endSession();
+        if (service) {
             await startSession(changeInfo.url, tabId);
         }
     }
