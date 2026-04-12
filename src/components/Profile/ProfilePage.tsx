@@ -44,7 +44,8 @@ const ProfilePage: React.FC<ProfilePageProps> = ({ onLogout }) => {
             <div className="profile-user-info">
               <h2>Welcome back!</h2>
               <p>{user.email}</p>
-              <p style={{ fontSize: '0.85rem', opacity: 0.85 }}>User ID: {user.id.substring(0, 12)}...</p>
+              {/* <p style={{ fontSize: '0.85rem', opacity: 0.85 }}>User ID: {user.id.substring(0, 12)}...</p>
+             */}
             </div>
           </div>
 

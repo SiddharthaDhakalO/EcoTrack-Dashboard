@@ -1629,14 +1629,14 @@ SOFTWARE.
 ## 📞 Contact & Support
 
 ### Maintainers
-- **Project Lead:** [Your Name]
-- **Email:** your.email@example.com
-- **GitHub:** [@yourusername](https://github.com/yourusername)
+- **Project Lead:** [Siddhartha Dhakal]
+- **Email:** [siddharthadhakal0@gmail.com]
+- **GitHub:** [SiddharthaDhakalO]
 
 ### Community
-- **Issues:** [GitHub Issues](https://github.com/yourusername/EcoTrack-Dashboard/issues)
-- **Discussions:** [GitHub Discussions](https://github.com/yourusername/EcoTrack-Dashboard/discussions)
-- **Discord:** [Join our server](#) *(Coming soon)*
+- **Issues:** [GitHub Issues](https://github.com/SiddharthaDhakalO/EcoTrack-Dashboard.git)
+- **Discussions:** [GitHub Discussions](https://github.com/SiddharthaDhakalO/EcoTrack-Dashboard.git)
+
 
 ### Resources
 - **Documentation:** This README

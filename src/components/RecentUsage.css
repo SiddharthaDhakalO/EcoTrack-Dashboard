@@ -11,7 +11,7 @@
 }
 
 .usage-table thead {
-  background: #f6f8ef;
+  background: var(--surface-1);
 }
 
 .usage-table th {

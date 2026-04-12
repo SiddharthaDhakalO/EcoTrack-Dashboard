@@ -1,3 +1,4 @@
+import { useState, useMemo } from 'react';
 import type { Activity } from '../types';
 import { ResponsiveContainer, BarChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip, Legend } from 'recharts';
 import { formatCarbon, parseEcoTimestamp } from '../assets/Utility/formatters';
@@ -38,6 +39,24 @@ interface MonthlyActivityTotals {
 }
 
 const EmissionsChart = ({ data }: Props) => {
+  const [selectedYear, setSelectedYear] = useState<number>(() => {
+    if (data.length > 0) {
+      const lastDate = parseEcoTimestamp(data[data.length - 1].timestamp);
+      return lastDate ? lastDate.getFullYear() : new Date().getFullYear();
+    }
+    return new Date().getFullYear();
+  });
+
+  const availableYears = useMemo(() => {
+    const years = new Set(data.map(a => {
+      const d = parseEcoTimestamp(a.timestamp);
+      return d ? d.getFullYear() : null;
+    }).filter(y => y !== null) as number[]);
+    
+    if (years.size === 0) years.add(new Date().getFullYear());
+    return Array.from(years).sort((a, b) => b - a);
+  }, [data]);
+
   const totals: Record<CategoryKey, number> = {
     Streaming: 0,
     Browsing: 0,
@@ -45,10 +64,6 @@ const EmissionsChart = ({ data }: Props) => {
     'Background Services': 0,
     Miscellaneous: 0
   };
-
-  const year = data.length > 0
-    ? (parseEcoTimestamp(data[data.length - 1].timestamp) || new Date()).getFullYear()
-    : new Date().getFullYear();
 
   const monthlyData: MonthlyActivityTotals[] = MONTHS.map((month, index) => ({
     month,
@@ -63,7 +78,7 @@ const EmissionsChart = ({ data }: Props) => {
   data.forEach((activity) => {
     const date = parseEcoTimestamp(activity.timestamp);
     if (!date) return;
-    if (date.getFullYear() !== year) return;
+    if (date.getFullYear() !== selectedYear) return;
     const monthIndex = date.getMonth();
     const category = mapToCategory(activity.type);
     monthlyData[monthIndex][category] += activity.carbonProduced;
@@ -82,15 +97,39 @@ const EmissionsChart = ({ data }: Props) => {
           </h3>
         </div>
         <div style={{
-          border: '1px solid var(--border-color)',
-          borderRadius: '10px',
-          padding: '0.5rem 0.8rem',
-          fontSize: '0.78rem',
-          background: 'var(--surface-1)',
-          color: 'var(--text-secondary)',
-          fontWeight: 600
+          display: 'flex',
+          gap: '0.5rem',
+          alignItems: 'center'
         }}>
-          January {year} - December {year}
+          <select 
+            value={selectedYear} 
+            onChange={(e) => setSelectedYear(Number(e.target.value))}
+            style={{
+              border: '1px solid var(--border-color)',
+              borderRadius: '10px',
+              padding: '0.4rem 0.6rem',
+              fontSize: '0.78rem',
+              background: 'var(--surface-1)',
+              color: 'var(--text-secondary)',
+              fontWeight: 600,
+              outline: 'none'
+            }}
+          >
+            {availableYears.map(year => (
+              <option key={year} value={year}>{year}</option>
+            ))}
+          </select>
+          <div style={{
+            border: '1px solid var(--border-color)',
+            borderRadius: '10px',
+            padding: '0.5rem 0.8rem',
+            fontSize: '0.78rem',
+            background: 'var(--surface-1)',
+            color: 'var(--text-secondary)',
+            fontWeight: 600
+          }}>
+            Jan {selectedYear} - Dec {selectedYear}
+          </div>
         </div>
       </div>
 

@@ -93,14 +93,39 @@ const Header = ({ currentView, onNavigate, theme, toggleTheme, searchQuery, onSe
           {mobileMenuOpen ? '✕' : '☰'}
         </button>
 
-        <div className="top-search">
-          <span className="search-icon"><NavGlyph type="search" /></span>
-          <input
-            type="text"
-            placeholder="Search activity/service/source..."
-            value={searchQuery}
-            onChange={(e) => onSearchChange(e.target.value)}
-          />
+        <div className="top-search-container">
+          <div className="top-search">
+            <span className="search-icon"><NavGlyph type="search" /></span>
+            <input
+              type="text"
+              placeholder="Search views or activities..."
+              value={searchQuery}
+              onChange={(e) => onSearchChange(e.target.value)}
+            />
+          </div>
+          {searchQuery.trim() !== '' && (
+            <div className="search-dropdown card">
+              <div className="search-section">
+                <p className="search-section-title">Views & Pages</p>
+                {navItems
+                  .filter(item => item.label.toLowerCase().includes(searchQuery.toLowerCase()))
+                  .map(item => (
+                    <div 
+                      key={item.id} 
+                      className="search-result-item"
+                      onClick={() => {
+                        handleNavClick(item.id);
+                        onSearchChange('');
+                      }}
+                    >
+                      <span className="result-icon"><NavGlyph type={item.icon} /></span>
+                      <span>Go to {item.label}</span>
+                    </div>
+                  ))
+                }
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="top-actions">

@@ -31,6 +31,7 @@
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.04);
   --shadow-md: 0 8px 24px rgb(14 18 8 / 0.07);
   --shadow-lg: 0 18px 30px rgb(14 18 8 / 0.14);
+  --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.2);
   --accent-shadow: 0 0 0 3px rgba(244, 208, 63, 0.25);
   --sidebar-bg: #06754a;
   --sidebar-text: #ebffe9;
