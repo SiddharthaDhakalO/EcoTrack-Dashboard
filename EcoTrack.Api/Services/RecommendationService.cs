@@ -15,7 +15,7 @@ namespace EcoTrack.Api.Services
                     Severity = "success"
                 };
             }
-
+            
             float avgHistory = history.Average();
             float avgForecast = forecast.Average();
             float maxForecast = forecast.Max();

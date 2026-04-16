@@ -14,6 +14,5 @@ export const activityService = {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(activities));
   },
 
-  // This is where your API call will go later!
-  // Example: return fetch('/api/activities').then(res => res.json());
+
 };

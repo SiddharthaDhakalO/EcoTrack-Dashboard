@@ -1,6 +1,3 @@
-// Content script - bridges extension background and webpage
-// This script runs in the context of web pages and can communicate with both
-// the extension background script and the webpage's JavaScript
 
 console.log('🔌 EcoTrack content script loaded');
 
